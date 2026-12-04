@@ -1,5 +1,9 @@
 # Intent — SlideFactory
 
+> Changed only on the user's confirmation: propose the change, write it after the user agrees, and quote the
+> confirming words in the commit. A question is not a confirmation; the agent's own choices never stand under the
+> user's name or words. Purpose: every agent reasons from this file (owner: Forge `framework/intent-tree.md` §Intent update).
+
 ## Vision
 
 SlideFactory liefert ausschließlich die Slide-Technik für die gemeinsame Arbeit von Mensch und AI-Agent an hochwertigen HTML-Präsentationen: wiederverwendbare Designs, einen eingebetteten Editor, verlässliche Dateihandoffs und einfache Aktualisierungen bestehender Präsentationen. Die Präsentation ist dabei selbst eine Arbeitsfläche. Die Technik erhält Rückmeldungen und direkte Eingriffe des Nutzers so, dass ein Agent außerhalb dieses Technikprojekts gezielt auf dem aktuellen Stand weiterarbeiten kann.
