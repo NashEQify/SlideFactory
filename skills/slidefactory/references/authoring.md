@@ -221,6 +221,11 @@ saved HTML; without storage it lasts for the open presentation); × clears it. T
 throttled background main window does not stall the display. Without any
 duration the pace line is hidden.
 
+Editor 1.9.1 fills the fullscreen letterbox (screens that are not 16:9) with the
+computed background of the shown slide instead of the palette background, so a
+slide with its own background (a dark title slide in a light palette) shows no bars.
+No deck-local workaround is needed.
+
 Editor 1.9.0 opens deep dives as an overlay while presenting, mirrors them in the
 presenter and prints them as an appendix (see [Deep dives](#deep-dives)).
 

@@ -145,6 +145,14 @@ function startEditor(doc) {
     palette.append(option);
   }
   palette.value = doc.meta.colorScheme;
+  // Fullscreen letterbox takes the shown slide's own background, so a dark slide in a light
+  // palette (or the reverse) shows no bars on screens that are not 16:9.
+  function letterbox() {
+    const color = visibleSlide ? getComputedStyle(visibleSlide).backgroundColor : '';
+    return !color || color === 'transparent' || /^rgba\(.*,\s*0\)$/.test(color)
+      ? 'var(--sf-background)'
+      : color;
+  }
   function fit() {
     const audience = !!document.fullscreenElement && !interaction.editing;
     document.body.dataset.sfRuntimeFullscreen = String(audience);
@@ -152,7 +160,8 @@ function startEditor(doc) {
       followedEntry = null;
       updateThumbnailFallback();
       const scale = Math.min(innerWidth / 1600, innerHeight / 900);
-      viewStyle.textContent = `body[data-sf-runtime-running] #sf-deck{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(${scale});transform-origin:center;width:1600px;height:900px;box-shadow:none}`;
+      const fill = letterbox();
+      viewStyle.textContent = `body[data-sf-runtime-running] #sf-deck{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(${scale});transform-origin:center;width:1600px;height:900px;box-shadow:none}:root,body[data-sf-runtime-fullscreen='true']{background:${fill}}`;
       interaction.update();
       positionPlayer();
       positionDeepDive();

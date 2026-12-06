@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "current": "1.9.0",
+  "current": "1.9.1",
   "releases": {
     "1.0.0": {
       "manifest": false,
@@ -126,6 +126,11 @@
       "manifest": true,
       "cssSha256": "e1edbee6118ccf73cf11817db0d49c043f48b1e7bf5de95d94512535b2a6dc98",
       "runtimeSha256": "db232d7aca91bab5eb5ea3b0c98793e35546ce50d02cd2722d472b5c98ce92dd"
+    },
+    "1.9.1": {
+      "manifest": true,
+      "cssSha256": "e1edbee6118ccf73cf11817db0d49c043f48b1e7bf5de95d94512535b2a6dc98",
+      "runtimeSha256": "1c6985d6cec5e24162320c521ef0892f5573e4407e13e3cefebe9e8e009fe3f8"
     }
   }
 }

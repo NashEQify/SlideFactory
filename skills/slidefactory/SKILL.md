@@ -164,7 +164,8 @@ small × on the upper-right corner. There is no nested text-field outline. The s
 is in the top bar and also works during presentation; hidden notes stay in saved HTML. Read
 [authoring.md](references/authoring.md#inserted-objects-and-feedback) before changing
 these objects or their metadata. Only fullscreen sits at the slide's bottom-right;
-the icon disappears while fullscreen is active and returns on exit. F toggles
+the icon disappears while fullscreen is active and returns on exit. On screens that
+are not 16:9 the letterbox takes the shown slide's own background. F toggles
 fullscreen outside text entry/form fields and dialogs; Escape exits fullscreen.
 the counter sits above the thumbnails. The presenter opens in view mode.
 In edit mode, drag a thumbnail to the insertion line to reorder slides. Holding
