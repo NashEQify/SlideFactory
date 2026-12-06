@@ -46,8 +46,15 @@ function startEditor(doc) {
   returnChip.dataset.sfTransient = '';
   returnChip.hidden = true;
   returnChip.innerHTML =
-    '<button type="button" data-action="return-jump" title="Zurück zur Ausgangsfolie (Rücktaste)" aria-keyshortcuts="Backspace"></button>';
+    '<button type="button" data-action="return-jump" title="Zurück zur Ausgangsfolie (B oder Rücktaste)" aria-keyshortcuts="B Backspace"></button>';
   document.body.append(returnChip);
+  // Audience-facing controls (return chip, deep-dive overlay) speak the deck's language (html lang).
+  const deckEnglish = () => /^en\b/i.test(document.documentElement.lang);
+  const keyCap = () => {
+    const key = document.createElement('kbd');
+    key.textContent = 'B';
+    return key;
+  };
   const jumps = [];
   // Deep-dive overlay: an isolated projection above the current slide; nothing about it is saved.
   const deepDive = document.createElement('div');
@@ -57,7 +64,7 @@ function startEditor(doc) {
   deepDive.setAttribute('role', 'dialog');
   deepDive.setAttribute('aria-modal', 'true');
   deepDive.innerHTML =
-    '<div class="sf-deep-dive-header"><span class="sf-deep-dive-name"></span><button type="button" aria-label="Deep Dive schließen" title="Deep Dive schließen (Esc)">×</button></div><div class="sf-deep-dive-stage"></div>';
+    '<div class="sf-deep-dive-header"><span class="sf-deep-dive-name"></span><button type="button" aria-label="Deep Dive schließen" title="Deep Dive schließen (B oder Esc)" aria-keyshortcuts="B Escape">×</button></div><button type="button" class="sf-deep-dive-hint" tabindex="-1"></button><div class="sf-deep-dive-stage"></div>';
   document.body.append(deepDive);
   let openDive = null;
   const viewStyle = document.createElement('style');
@@ -249,7 +256,8 @@ function startEditor(doc) {
   function positionPlayer() {
     const rect = doc.deck.getBoundingClientRect();
     if (!returnChip.hidden) {
-      returnChip.style.left = `${Math.max(0, Math.min(innerWidth - returnChip.offsetWidth, rect.left + (rect.width - returnChip.offsetWidth) / 2))}px`;
+      const beside = player.offsetWidth ? player.offsetWidth + 6 : 0;
+      returnChip.style.left = `${Math.max(0, Math.min(innerWidth - returnChip.offsetWidth, rect.right - returnChip.offsetWidth - 8 - beside))}px`;
       returnChip.style.top = `${Math.max(0, Math.min(innerHeight - returnChip.offsetHeight, rect.bottom - returnChip.offsetHeight - 8))}px`;
     }
     player.style.left = `${Math.max(0, Math.min(innerWidth - player.offsetWidth, rect.right - player.offsetWidth - 8))}px`;
@@ -828,13 +836,14 @@ function startEditor(doc) {
       control = returnChip.firstElementChild;
     returnChip.hidden = !origin || interaction.editing;
     if (returnChip.hidden) return;
-    // The audience sees this chip: it speaks the deck's language (html lang), not the editor's.
-    const english = /^en\b/i.test(document.documentElement.lang),
+    // The audience sees this chip: small, bottom right, in the deck's language, B as its key.
+    const english = deckEnglish(),
       number = doc.slideNumber(doc.slide(origin));
     control.textContent = english ? `↩ Back to slide ${number}` : `↩ Zurück zu Folie ${number}`;
+    control.append(keyCap());
     control.title = english
-      ? 'Back to the slide you came from (Backspace)'
-      : 'Zurück zur Ausgangsfolie (Rücktaste)';
+      ? 'Back to the slide you came from (B or Backspace)'
+      : 'Zurück zur Ausgangsfolie (B oder Rücktaste)';
     positionPlayer();
   }
   function navigate(delta) {
@@ -1276,10 +1285,9 @@ function startEditor(doc) {
     previous: () => navigate(-1),
     next: () => navigate(1),
     presenter: () => presenter.open(),
-    fullscreen: () => {
-      if (!document.fullscreenElement && interaction.editing) actions.edit();
-      presenter.fullscreen();
-    },
+    // Fullscreen keeps the current mode: from edit mode it stays in edit mode (e.g. for notes
+    // and comments while reading); from view mode it shows the audience view.
+    fullscreen: () => presenter.fullscreen(),
     print: () => {
       get('#sf-print-error').textContent = '';
       get('#sf-print-dialog').showModal();
@@ -1515,11 +1523,24 @@ function startEditor(doc) {
         target = trigger && doc.deepDiveTarget(trigger);
       const name = target ? doc.deepDiveName(target) : null;
       runtimeValue(node, 'role', trigger ? 'button' : null);
-      runtimeValue(node, 'aria-label', trigger ? `Details: ${name || 'Ziel fehlt'}` : null);
+      const english = deckEnglish();
+      runtimeValue(
+        node,
+        'aria-label',
+        trigger ? `Details: ${name || (english ? 'target missing' : 'Ziel fehlt')}` : null,
+      );
       runtimeValue(
         node,
         'title',
-        trigger ? (name ? 'Doppelklick für Details' : 'Deep-Dive-Ziel fehlt') : null,
+        trigger
+          ? name
+            ? english
+              ? 'Double-click for details'
+              : 'Doppelklick für Details'
+            : english
+              ? 'Deep-dive target missing'
+              : 'Deep-Dive-Ziel fehlt'
+          : null,
       );
       if (trigger) node.setAttribute('tabindex', '0');
       if (trigger) node.dataset.sfRuntimeDeepDive = name ? 'ready' : 'broken';
@@ -1538,7 +1559,14 @@ function startEditor(doc) {
       frame = previews.frame(slide, `Deep Dive ${name}`);
     deepDive.querySelector('.sf-deep-dive-stage').replaceChildren(frame);
     deepDive.querySelector('.sf-deep-dive-name').textContent = name;
-    deepDive.setAttribute('aria-label', `Deep Dive: ${name}`);
+    const english = deckEnglish(),
+      close = deepDive.querySelector('.sf-deep-dive-header button'),
+      hint = deepDive.querySelector('.sf-deep-dive-hint');
+    deepDive.setAttribute('aria-label', `${english ? 'Deep dive' : 'Deep Dive'}: ${name}`);
+    close.setAttribute('aria-label', english ? 'Close deep dive' : 'Deep Dive schließen');
+    close.title = english ? 'Close deep dive (B or Esc)' : 'Deep Dive schließen (B oder Esc)';
+    hint.replaceChildren(keyCap(), english ? 'Back' : 'Zurück');
+    hint.title = close.title;
     deepDive.hidden = false;
     openDive = { id, frame, opener };
     positionDeepDive();
@@ -1560,7 +1588,9 @@ function startEditor(doc) {
   function positionDeepDive() {
     if (!openDive) return;
     const rect = doc.deck.getBoundingClientRect(),
-      [header, stage] = deepDive.children,
+      header = deepDive.querySelector('.sf-deep-dive-header'),
+      stage = deepDive.querySelector('.sf-deep-dive-stage'),
+      hint = deepDive.querySelector('.sf-deep-dive-hint'),
       space = header.offsetHeight + 8;
     const scale = Math.max(
       0.05,
@@ -1581,11 +1611,20 @@ function startEditor(doc) {
       top: `${top - space}px`,
       width: `${width}px`,
     });
+    // The small back hint sits below the slide's bottom-right corner.
+    Object.assign(hint.style, {
+      right: `${Math.max(0, innerWidth - left - width)}px`,
+      top: `${top + height + 6}px`,
+    });
     openDive.frame.style.transform = `scale(${scale})`;
   }
   deepDive.querySelector('button').addEventListener('click', () => closeDeepDive());
+  deepDive.querySelector('.sf-deep-dive-hint').addEventListener('click', () => closeDeepDive());
   deepDive.addEventListener('click', (event) => {
-    if (!deepDive.lastElementChild.contains(event.target) && !event.target.closest('button'))
+    if (
+      !deepDive.querySelector('.sf-deep-dive-stage').contains(event.target) &&
+      !event.target.closest('button')
+    )
       closeDeepDive();
   });
   // While open, storyline and editor keys never reach the slide behind the overlay.
@@ -1594,7 +1633,15 @@ function startEditor(doc) {
     (event) => {
       if (!openDive) return;
       event.stopPropagation();
-      if (event.key === 'Escape') {
+      // B closes too: in fullscreen the browser takes Escape to leave fullscreen.
+      if (
+        event.key === 'Escape' ||
+        (event.key.toLowerCase() === 'b' &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey &&
+          !event.isComposing)
+      ) {
         event.preventDefault();
         closeDeepDive();
       } else if (event.key === 'Tab') {
@@ -1693,7 +1740,7 @@ function startEditor(doc) {
       return;
     }
     if (
-      event.key === 'Backspace' &&
+      (event.key === 'Backspace' || event.key.toLowerCase() === 'b') &&
       !interaction.editing &&
       jumps.length &&
       !event.ctrlKey &&

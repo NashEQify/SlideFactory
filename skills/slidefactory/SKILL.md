@@ -68,7 +68,9 @@ keeps its existing editor; it is not native-schema conversion.
 
 ## Create and change
 
-Preserve the selected design, useful existing work and authored diagrams. Build
+Preserve the selected design, useful existing work and authored diagrams. Every
+slide fills its height harmoniously, with no empty band above the footer: read
+[authoring.md](references/authoring.md#vertical-balance). Build
 the visual that best explains the claim: bespoke HTML/CSS/SVG is welcome. Templates
 are reusable design examples, not a fixed catalogue of allowable slides. Choose
 layout by template path; choose dark/light/accent colors independently by the
@@ -137,8 +139,10 @@ The editorial starter's three circles, connector and dark intro panel are
 individual editable shapes; editor-only upgrades do not rewrite older decoration.
 Slide links (chain icon in the insertion group, crosshair to retarget) jump to a
 slide by its stable ID; they are editable text objects styled by the template.
-After a jump, Backspace or the `↩ Zurück` chip returns to the origin slide, so
-backup slides need no hand-made return links. `validate` reports missing targets;
+After a jump, B, Backspace or the small `↩ Zurück` chip at the slide's bottom
+right returns to the origin slide, so backup slides need no hand-made return links
+or footer hints. B also closes an open deep dive.
+ `validate` reports missing targets;
 read [authoring.md](references/authoring.md#slide-links-and-backup-slides).
 Deep dives are detail slides (`data-sf-deep-dive="<name>"`) that a marked object
 (`data-sf-deep-dive-target`) opens as an overlay while presenting; agree each name
@@ -166,7 +170,8 @@ is in the top bar and also works during presentation; hidden notes stay in saved
 these objects or their metadata. Only fullscreen sits at the slide's bottom-right;
 the icon disappears while fullscreen is active and returns on exit. On screens that
 are not 16:9 the letterbox takes the shown slide's own background. F toggles
-fullscreen outside text entry/form fields and dialogs; Escape exits fullscreen.
+fullscreen outside text entry/form fields and dialogs and keeps the mode (edit
+stays edit); Escape exits fullscreen.
 the counter sits above the thumbnails. The presenter opens in view mode.
 In edit mode, drag a thumbnail to the insertion line to reorder slides. Holding
 near an overview edge scrolls it; Escape or dropping outside cancels. A drop is

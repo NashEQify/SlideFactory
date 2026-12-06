@@ -67,7 +67,7 @@ def test_slide_link_lifecycle_and_return_jump(tmp_path, browser_factory):
     # Follow, page around normally, return with Backspace.
     link.click()
     assert _current(page) == backup
-    expect(chip).to_be_visible(); expect(chip).to_have_text('↩ Zurück zu Folie 1')
+    expect(chip).to_be_visible(); expect(chip).to_have_text('↩ Zurück zu Folie 1B')
     page.keyboard.press('ArrowRight')
     assert _current(page) == _ids(page)[_ids(page).index(backup) + 1], 'arrow navigation unaffected'
     page.keyboard.press('Backspace')

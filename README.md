@@ -16,16 +16,16 @@ Zur Weiterarbeit gibst du dem Agenten die neueste gespeicherte HTML.
 - [Clean MBB](skills/slidefactory/assets/mbb.html): dunkler Beratungslook mit Aussagetiteln.
 - Ohne Beispielinhalt: [Consulting leer](skills/slidefactory/assets/consulting-blank.html), [Editorial leer](skills/slidefactory/assets/editorial-blank.html), [Clean MBB leer](skills/slidefactory/assets/mbb-blank.html).
 
-Was der eingebettete Editor (Version 1.9.2) kann:
+Was der eingebettete Editor (Version 1.9.3) kann:
 
 - Text direkt bearbeiten, Objekte verschieben und in der Größe ändern.
 - Bilder einfügen, ersetzen und zuschneiden; Formen, Textfelder und Folien einfügen.
 - Schriftart, Schriftgröße, Farben, Textmarker und Format übertragen.
-- Folien sortieren, ausblenden, löschen; Folienlinks mit Rücksprung, etwa zu Backup-Folien.
-- Deep Dives: Doppelklick auf markierte Fläche öffnet Detailfolie als Overlay.
+- Folien sortieren, ausblenden, löschen; Folienlinks mit Rücksprung (Taste B), etwa zu Backup-Folien.
+- Deep Dives: Doppelklick auf markierte Fläche oder ein Folienlink öffnet die Detailfolie als Overlay; B schließt es.
 - Kommentare und Post-its pro Folie als Hinweise für den Agenten.
 - Referentennotizen direkt unter der Folie.
-- Vollbild und Referentenansicht mit Notizen, nächster Folie und Zeitplan; im Vollbild füllt der
+- Vollbild (F, behält den Bearbeitungsmodus) und Referentenansicht mit Notizen, nächster Folie und Zeitplan; im Vollbild füllt der
   Hintergrund der aktuellen Folie den Rand, auch auf Bildschirmen, die nicht 16:9 sind.
 - Drucken/PDF: Folien, Folien mit Notizen oder nur Notizen.
 - Farbschemata dunkel/hell, unabhängig vom Layout.

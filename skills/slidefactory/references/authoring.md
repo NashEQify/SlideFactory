@@ -58,6 +58,8 @@ controls all notes together in editing, presentation and printed projections;
 hidden notes remain saved. Preserve this setting during unrelated edits.
 The fullscreen icon sits at the slide's bottom-right and disappears in fullscreen.
 F toggles fullscreen outside text entry/form fields and dialogs; Escape exits it.
+Fullscreen keeps the mode: from edit mode it stays in edit mode (notes, guidance and
+Post-its while reading), from view mode it shows the audience view.
 
 ### Slide links and backup slides
 
@@ -77,9 +79,10 @@ Keep only geometry inline: the look comes from the editor's neutral `.sf-link`
 rule (theme tokens) and the design CSS, never deck-local link styling.
 
 Backup slides need no hard-wired return links. Following any slide link in view
-or fullscreen mode records the origin; a `↩ Zurück zu Folie N` chip appears at
-the slide's bottom centre and Backspace (outside text entry, also in the presenter
-window) returns there. Arrow navigation is unchanged; returning to the origin by
+or fullscreen mode records the origin; a small `↩ Zurück zu Folie N` chip with a
+`B` key cap appears at the slide's bottom right, and B or Backspace (outside text
+entry, also in the presenter window) returns there. Don't write return hints into
+slide footers: the chip is the hint. Arrow navigation is unchanged; returning to the origin by
 any means clears that entry. Hand-authored `<a href="#slide-id">` anchors inside
 slides use the same history and are checked by `validate` but are not editor
 objects. A link whose target slide was deleted is outlined in edit mode, still
@@ -113,7 +116,11 @@ or more objects on storyline slides that open it:
   dive; `inspect` reports `deepDive` (resolved name) or `deepDiveTargets`.
 
 In view and fullscreen mode a trigger shows a zoom-in cursor and opens its deep
-dive on double-click or Enter/Space; Esc, × or a click outside closes it. Deep
+dive on double-click or Enter/Space; B, Esc, ×, the small `B Zurück` hint below
+the slide's bottom-right corner or a click outside closes it. B matters in
+fullscreen, where the browser takes Esc to leave fullscreen. Prefer deep dives over
+plain slide links for backup material: the room keeps the main slide behind the
+overlay. Deep
 dives stay out of arrow navigation, the pager, presenter plan and slide numbers
 like hidden slides; edit mode reaches and edits them normally. Printing adds the
 deep dives named on the printed slides as an appendix after them.
@@ -138,6 +145,30 @@ ordinary color picker does not depend on that API or a network connection.
   </div>
 </section>
 ```
+
+## Vertical balance
+
+A slide fills its height harmoniously: the lowest content block ends just above the
+footer (about 40–80 design px of air on the 900 px canvas), with no empty band at
+the bottom and nothing crowded under the headline. Check this on every slide you
+build or change, not only on the one the user names.
+
+- **Too short:** scale type, padding and gaps of the content block together, with
+  one factor per slide, and let the main blocks grow (equal-height rows, cards that
+  stretch) instead of pushing one block to the bottom. Keep body text within about
+  1.4× the template's reading size.
+- **Still too short at that limit:** the slide lacks content, not space. Add a
+  supporting element (a bottom line, a process strip, a decision strip) or merge it
+  with another slide; don't stretch empty boxes.
+- **Too long:** shorten the text first, then scale down; never below the template's
+  minimum reading size. Keep headlines to one line where the claim allows.
+- Key slide-specific scale rules to the slide and to stable `data-sf-id` objects
+  (`.sf-slide[data-sf-slide="x"] [data-sf-id="y"]{…}`), never to `nth-child`
+  positions, so later editor changes don't shift them onto other objects.
+
+Measure it: at 1600×900, the distance from the lowest content block (excluding
+footer and badge) to the slide's bottom edge minus the footer zone. Report slides
+whose remaining gap exceeds about 120 px.
 
 ## Geometry and diagrams
 
@@ -220,6 +251,12 @@ timer. The value is kept per deck in the browser's localStorage (never in the
 saved HTML; without storage it lasts for the open presentation); × clears it. The popup advances the clock on its own tick, so a
 throttled background main window does not stall the display. Without any
 duration the pace line is hidden.
+
+Editor 1.9.3 adds B as the audience's back key: it closes a deep dive and returns
+from a slide link. The return chip is small and sits at the slide's bottom right
+with a `B` key cap; the overlay shows a small back hint below the slide's
+bottom-right corner. Overlay and trigger texts follow `<html lang>` like the chip
+(`Close deep dive`, `Double-click for details` in English decks). F keeps edit mode.
 
 Editor 1.9.2 carries the license notice (Apache-2.0, copyright git@griessing.com,
 repository link) as a `/*! */` header in the editor CSS and runtime, where it is part

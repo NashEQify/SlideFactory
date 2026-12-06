@@ -54,7 +54,8 @@ The overlay:
   embedded fonts, current color scheme and background) scaled to fit the stage
   with a visible margin, plus a header with the deep dive's name and a close
   button `×` (`Deep Dive schließen`);
-- closes on Esc (where the browser delivers it), the close button, or a click
+- closes on B, on Esc (where the browser delivers it), the close button, the
+  small back hint below the slide's bottom-right corner, or a click
   outside the rendered slide; focus returns to the trigger;
 - blocks storyline navigation keys while open, so PageDown never moves the main
   slide behind an open overlay;

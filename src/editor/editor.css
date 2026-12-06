@@ -1160,10 +1160,10 @@ body:not([data-sf-runtime-editing='true']) #sf-editor [data-action='undo'] {
 }
 #sf-return-jump button {
   font:
-    600 14px/1.2 Arial,
+    600 12px/1.2 Arial,
     Helvetica,
     sans-serif;
-  padding: 7px 12px;
+  padding: 4px 6px 4px 10px;
   border: 1px solid #86dbcb;
   border-radius: 999px;
   background: #12212bcc;
@@ -1314,6 +1314,38 @@ body[data-sf-runtime-editing='false'] #sf-deck [data-sf-runtime-deep-dive]:focus
 .sf-deep-dive-header button:focus-visible {
   background: #42636b;
   outline: 2px solid #86dbcb;
+}
+#sf-return-jump kbd,
+.sf-deep-dive-hint kbd {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid #86dbcb;
+  border-radius: 3px;
+  font:
+    700 11px/1.2 Arial,
+    Helvetica,
+    sans-serif;
+  color: #86dbcb;
+}
+.sf-deep-dive-hint {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: #dde9ea;
+  font:
+    600 12px/1.2 Arial,
+    Helvetica,
+    sans-serif;
+  cursor: pointer;
+}
+.sf-deep-dive-hint kbd {
+  order: -1;
+  margin-left: 0;
 }
 .sf-deep-dive-stage {
   position: fixed;

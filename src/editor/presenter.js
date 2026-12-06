@@ -558,7 +558,7 @@ function createPresenter(doc, previews, owner) {
       if (event.target instanceof Element && event.target.closest('input,select,textarea')) return;
       // Storyline keys never move the main slide behind an open deep dive.
       if (state.deepDive) return;
-      if (event.key === 'Backspace') {
+      if (event.key === 'Backspace' || event.key.toLowerCase() === 'b') {
         event.preventDefault();
         send('return-jump', {});
         return;

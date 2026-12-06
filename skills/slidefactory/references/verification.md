@@ -7,7 +7,9 @@ does not evaluate the story or whether text overflows.
 
 For normal deck changes, open file://, check affected slides at a realistic
 presentation size, and verify the claim, hierarchy, spacing and legibility.
-Check expected diagrams/images and the chosen palette. A small text change needs
+Check expected diagrams/images and the chosen palette, and the vertical balance
+of each changed slide: no empty band above the footer, nothing overflowing
+([authoring.md](authoring.md#vertical-balance)). A small text change needs
 this bounded check; it does not require rebuilding or retesting the whole editor.
 
 For editor, persistence or handoff changes:
