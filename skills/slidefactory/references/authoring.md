@@ -221,6 +221,13 @@ saved HTML; without storage it lasts for the open presentation); × clears it. T
 throttled background main window does not stall the display. Without any
 duration the pace line is hidden.
 
+Editor 1.9.2 carries the license notice (Apache-2.0, copyright git@griessing.com,
+repository link) as a `/*! */` header in the editor CSS and runtime, where it is part
+of the fingerprint, and links the toolbar's SlideFactory brand to the repository.
+New starters also carry `generator` and `copyright` meta entries in the head; keep them.
+The return chip follows the deck's `<html lang>`: an English deck (`lang="en"`) shows
+`↩ Back to slide N`, every other deck `↩ Zurück zu Folie N`; set `lang` to the deck's language.
+
 Editor 1.9.1 fills the fullscreen letterbox (screens that are not 16:9) with the
 computed background of the shown slide instead of the palette background, so a
 slide with its own background (a dark title slide in a light palette) shows no bars.

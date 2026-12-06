@@ -16,7 +16,7 @@ Zur Weiterarbeit gibst du dem Agenten die neueste gespeicherte HTML.
 - [Clean MBB](skills/slidefactory/assets/mbb.html): dunkler Beratungslook mit Aussagetiteln.
 - Ohne Beispielinhalt: [Consulting leer](skills/slidefactory/assets/consulting-blank.html), [Editorial leer](skills/slidefactory/assets/editorial-blank.html), [Clean MBB leer](skills/slidefactory/assets/mbb-blank.html).
 
-Was der eingebettete Editor (Version 1.9.1) kann:
+Was der eingebettete Editor (Version 1.9.2) kann:
 
 - Text direkt bearbeiten, Objekte verschieben und in der Größe ändern.
 - Bilder einfügen, ersetzen und zuschneiden; Formen, Textfelder und Folien einfügen.
@@ -89,4 +89,7 @@ erzeugten Dateien unter `skills/slidefactory/assets/` mit committen.
 
 ## Lizenz
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE), Copyright git@griessing.com, siehe [NOTICE](NOTICE). Jede Präsentation trägt
+den Hinweis mit: als Kopf im Editor-Code und in den Editor-Styles, als `generator`- und `copyright`-Angabe im Kopf
+der Datei und als Link auf dieses Repository im Schriftzug „SlideFactory“ der Werkzeugleiste. Bei Weitergabe
+müssen diese Hinweise erhalten bleiben (Apache-2.0, Abschnitt 4).

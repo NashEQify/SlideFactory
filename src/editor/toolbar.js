@@ -63,7 +63,7 @@ function createEditorChrome() {
       `<div class="sf-tool-group ${classes}"><div class="sf-tool-row">${top}</div><div class="sf-tool-row">${bottom}</div><span class="sf-group-label">${label}</span></div>`;
   chrome.innerHTML = `
     <header class="sf-toolbar" aria-label="Präsentationswerkzeuge">
-      <span class="sf-brand">SlideFactory</span>${tool('undo', 'Rückgängig', 'undo')}${tool('thumbnails', 'Folienübersicht', 'overview', 'aria-pressed="true"')}
+      <a class="sf-brand" href="https://github.com/NashEQify/SlideFactory" target="_blank" rel="noopener noreferrer" title="SlideFactory · © 2026 git@griessing.com · Apache License 2.0">SlideFactory</a>${tool('undo', 'Rückgängig', 'undo')}${tool('thumbnails', 'Folienübersicht', 'overview', 'aria-pressed="true"')}
       <span class="sf-toolbar-spacer"></span><button type="button" data-action="guidance" class="sf-edit-controls" aria-expanded="false">Kommentare</button><button type="button" data-action="notes" aria-expanded="false">Referentennotizen</button>${tool('postits', 'Post-its anzeigen / verbergen', 'eye', 'aria-pressed="true"')}<button type="button" data-action="presenter">Referentenansicht</button><button type="button" data-action="print">Drucken/PDF</button><button type="button" data-action="save" class="sf-save">HTML speichern</button><button type="button" data-action="edit" class="sf-primary">Bearbeiten</button>
     </header>
     <div class="sf-context" aria-label="Bearbeitungswerkzeuge">

@@ -44,7 +44,9 @@ const [runtimeParts, editorCss, schemesText, image] = await Promise.all([
   read('src/designs/schemes.json'),
   read('src/designs/abstract.svg'),
 ]);
-const readableRuntime = `(() => {\n'use strict';\n${runtimeParts.join('\n\n')}\n})();`;
+// License header: kept by the minifier (/*! comments) and part of the runtime fingerprint.
+const licenseHeader = `/*! SlideFactory editor · Copyright 2026 git@griessing.com · Licensed under the Apache License 2.0 · https://github.com/NashEQify/SlideFactory */\n`;
+const readableRuntime = `${licenseHeader}(() => {\n'use strict';\n${runtimeParts.join('\n\n')}\n})();`;
 let runtime = readableRuntime;
 try {
   const { minify } = await import('terser');
@@ -61,7 +63,7 @@ try {
       },
       mangle: { reserved: ['startEditor', 'doc', 'popupRuntime'] },
       keep_fnames: /^(startEditor|popupRuntime)$/,
-      format: { comments: false },
+      format: { comments: /^!/ },
     })
   ).code;
 } catch (error) {
@@ -69,7 +71,7 @@ try {
   console.warn('Build without minifier; npm ci enables compact ready files.');
 }
 if (/<\/script/i.test(runtime)) throw Error('Runtime must not contain a literal script end tag.');
-const editorVersion = '1.9.1',
+const editorVersion = '1.9.2',
   fingerprint = (value) =>
     createHash('sha256').update(value.replace(/\r\n/g, '\n'), 'utf8').digest('hex');
 const manifest = {
@@ -140,7 +142,7 @@ for (const [design, designName] of Object.entries(designs)) {
   const theme = `:root{${Object.entries(looks[defaultScheme].tokens)
     .map(([key, value]) => `--sf-${key}:${value};`)
     .join('')}}`;
-  const html = `<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="author" content="git@griessing.com"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${metadata.title}</title>\n<style id="sf-theme-tokens">${theme}</style>\n<style id="sf-design">${css}</style>\n<style id="sf-editor-styles">${editorCss}</style>\n</head><body class="sf-design-${design}">\n${layout.replaceAll('{{SYNTHETIC_IMAGE}}', imageUrl)}\n<script id="sf-document" type="application/json">${json(metadata)}</script>\n<script id="sf-color-schemes" type="application/json">${json(looks)}</script>\n<script id="sf-editor-manifest" type="application/json">${json(manifest)}</script>\n<script id="sf-runtime">${runtime}</script>\n</body></html>\n`;
+  const html = `<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="author" content="git@griessing.com"><meta name="generator" content="SlideFactory · https://github.com/NashEQify/SlideFactory"><meta name="copyright" content="git@griessing.com · Apache-2.0"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${metadata.title}</title>\n<style id="sf-theme-tokens">${theme}</style>\n<style id="sf-design">${css}</style>\n<style id="sf-editor-styles">${editorCss}</style>\n</head><body class="sf-design-${design}">\n${layout.replaceAll('{{SYNTHETIC_IMAGE}}', imageUrl)}\n<script id="sf-document" type="application/json">${json(metadata)}</script>\n<script id="sf-color-schemes" type="application/json">${json(looks)}</script>\n<script id="sf-editor-manifest" type="application/json">${json(manifest)}</script>\n<script id="sf-runtime">${runtime}</script>\n</body></html>\n`;
   const filename = `${design}.html`;
   await writeFile(path.join(root, 'skills/slidefactory/assets', filename), html);
   console.log(`Built ${filename} (${Buffer.byteLength(html)} bytes)`);

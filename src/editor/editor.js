@@ -828,7 +828,13 @@ function startEditor(doc) {
       control = returnChip.firstElementChild;
     returnChip.hidden = !origin || interaction.editing;
     if (returnChip.hidden) return;
-    control.textContent = `↩ Zurück zu Folie ${doc.slideNumber(doc.slide(origin))}`;
+    // The audience sees this chip: it speaks the deck's language (html lang), not the editor's.
+    const english = /^en\b/i.test(document.documentElement.lang),
+      number = doc.slideNumber(doc.slide(origin));
+    control.textContent = english ? `↩ Back to slide ${number}` : `↩ Zurück zu Folie ${number}`;
+    control.title = english
+      ? 'Back to the slide you came from (Backspace)'
+      : 'Zurück zur Ausgangsfolie (Rücktaste)';
     positionPlayer();
   }
   function navigate(delta) {

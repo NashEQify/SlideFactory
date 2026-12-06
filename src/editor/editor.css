@@ -1,3 +1,4 @@
+/*! SlideFactory editor · Copyright 2026 git@griessing.com · Licensed under the Apache License 2.0 · https://github.com/NashEQify/SlideFactory */
 /* Editor chrome is deliberately independent of slide tokens. */
 /* Content rule mirrored in preview.js for isolated thumbnails/presenter/print. */
 .sf-slide [data-sf-highlight],
@@ -138,6 +139,12 @@ body[data-sf-runtime-fullscreen='true'] #sf-editor {
   font-weight: 700;
   letter-spacing: 0.02em;
   padding-right: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.sf-brand:hover,
+.sf-brand:focus-visible {
+  text-decoration: underline;
 }
 .sf-nav,
 .sf-edit-controls {
