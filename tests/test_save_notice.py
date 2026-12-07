@@ -112,3 +112,31 @@ def test_owner_notes_and_palette_renew_notice_with_presenter_open(tmp_path, brow
     _notice(page, 'dirty')
     popup.close()
     _notice(page, 'dirty')
+
+
+def test_save_dialog_writes_the_chosen_file_and_reopens_in_its_folder(tmp_path, browser_factory):
+    """Where the browser offers a save dialog, saving writes the chosen file instead of downloading."""
+    page = browser_factory(_ready(tmp_path))
+    page.evaluate('''() => {
+      window.qaSaves = [];
+      window.showSaveFilePicker = async (options) => {
+        const entry = { name: options.suggestedName, startIn: options.startIn ? options.startIn.name : null, text: null };
+        window.qaSaves.push(entry);
+        return { name: 'chosen.html', createWritable: async () => ({
+          write: async (blob) => { entry.text = await blob.text(); }, close: async () => {} }) };
+      };
+    }''')
+    for _ in range(2):
+        page.get_by_role('button', name='HTML speichern', exact=True).click()
+        page.get_by_role('button', name='Arbeitsstand mit Notizen', exact=True).click()
+        page.wait_for_function('() => window.qaSaves.length && window.qaSaves.at(-1).text')
+    saves = page.evaluate('window.qaSaves')
+    assert saves[0]['name'].endswith('.html') and saves[0]['startIn'] is None
+    assert saves[1]['startIn'] == 'chosen.html', 'the second dialog opens where the first save went'
+    assert 'id="sf-document"' in saves[1]['text']
+    # Cancelling the dialog saves nothing and starts no download.
+    page.evaluate("() => { window.showSaveFilePicker = async () => { throw new DOMException('cancelled', 'AbortError'); }; }")
+    page.get_by_role('button', name='HTML speichern', exact=True).click()
+    page.get_by_role('button', name='Arbeitsstand mit Notizen', exact=True).click()
+    page.wait_for_timeout(300)
+    assert len(page.evaluate('window.qaSaves')) == 2

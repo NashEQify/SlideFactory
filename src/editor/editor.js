@@ -1398,30 +1398,72 @@ function startEditor(doc) {
     save: () => openMenu('save'),
   };
   // The working copy keeps notes and becomes the handoff; a share copy leaves the open state unsaved.
-  function download(share) {
+  // Where the last save went: the next save dialog opens in the same folder.
+  let lastSave = null;
+  // Saves through the browser's save dialog where it offers one (Chrome, Edge); else a download.
+  async function download(share) {
+    let html, name;
     try {
       beforeEdit();
-      const html = doc.exportHtml({ share }),
-        blob = new Blob([html], { type: 'text/html;charset=utf-8' }),
-        url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `${(doc.meta.title || 'Präsentation').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120)}${share ? ' (ohne Notizen)' : ''}.html`;
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 15000);
-      if (share) {
-        message(
-          'Weitergabe-Kopie ohne Notizen heruntergeladen. Für die Weiterarbeit den Arbeitsstand mit Notizen speichern.',
-        );
+      html = doc.exportHtml({ share });
+      name = `${(doc.meta.title || 'Präsentation').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120)}${share ? ' (ohne Notizen)' : ''}.html`;
+    } catch (failure) {
+      error(failure.message);
+      return;
+    }
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    if (typeof window.showSaveFilePicker === 'function') {
+      let handle = null;
+      try {
+        handle = await window.showSaveFilePicker({
+          suggestedName: name,
+          ...(lastSave ? { startIn: lastSave } : {}),
+          types: [{ description: 'HTML', accept: { 'text/html': ['.html', '.htm'] } }],
+        });
+      } catch (failure) {
+        if (failure?.name === 'AbortError') return;
+        handle = null;
+      }
+      if (handle) {
+        try {
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          lastSave = handle;
+          saved(share, handle.name);
+        } catch (failure) {
+          error(failure.message);
+        }
         return;
       }
-      fileNotice('download');
-      message(
-        'HTML-Download gestartet. Für die Weiterarbeit die heruntergeladene Datei verwenden.',
-      );
+    }
+    try {
+      const url = URL.createObjectURL(blob),
+        anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = name;
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      saved(share, null);
     } catch (failure) {
       error(failure.message);
     }
+  }
+  function saved(share, file) {
+    if (share) {
+      message(
+        file
+          ? `Weitergabe-Kopie ohne Notizen gespeichert: ${file}. Für die Weiterarbeit den Arbeitsstand mit Notizen speichern.`
+          : 'Weitergabe-Kopie ohne Notizen heruntergeladen. Für die Weiterarbeit den Arbeitsstand mit Notizen speichern.',
+      );
+      return;
+    }
+    fileNotice('download');
+    message(
+      file
+        ? `Gespeichert: ${file}. Für die Weiterarbeit diese Datei verwenden.`
+        : 'HTML-Download gestartet. Für die Weiterarbeit die heruntergeladene Datei verwenden.',
+    );
   }
   chrome.addEventListener('pointerdown', (event) => {
     textTools.captureSelection();

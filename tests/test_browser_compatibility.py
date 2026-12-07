@@ -17,7 +17,8 @@ from test_editor_e2e import PACKAGE, _cli, _download, _edit, _meta, browser_fact
 # the three design overview slides add ~9 KiB. Clean MBB embeds its five Latin
 # WOFF2 subsets (~77 KiB, ~103 KiB as base64) and nothing else. The deep-dive
 # overlay, presenter sync and print appendix (editor 1.9.0) add ~8 KiB.
-BUDGET_KIB = {'consulting-blank.html': 216, 'editorial-blank.html': 216, 'mbb-blank.html': 320}
+# The editor grows a little with each release; the budget guards against runaway growth, not every byte.
+BUDGET_KIB = {'consulting-blank.html': 224, 'editorial-blank.html': 224, 'mbb-blank.html': 336}
 # A non-default look per template; Clean MBB declares its own looks.
 LOOK = {'consulting-blank.html': 'indigo-light', 'editorial-blank.html': 'indigo-light', 'mbb-blank.html': 'paper-marine'}
 

@@ -143,5 +143,10 @@
     "manifest": true,
     "cssSha256": "12fb5ad50011ef7ae37c9ef20d5c5e9d25775a329c9a01ba0a974ba1d8e6bd96",
     "runtimeSha256": "79864135fe23297b4170e2a4f597f2f3daa4a67c44b87a20fa4d7e2d9883b48f"
+  },
+  "1.9.5": {
+    "manifest": true,
+    "cssSha256": "12fb5ad50011ef7ae37c9ef20d5c5e9d25775a329c9a01ba0a974ba1d8e6bd96",
+    "runtimeSha256": "0b8bf7c608942ec868bef771b2711bab096698f71b639006d8a0f816834c7bc8"
   }
 }

@@ -193,6 +193,8 @@ def browser_factory():
             requests = []
             errors = []
             context.route(re.compile(r"^https?://"), lambda route: (requests.append(route.request.url), route.abort()))
+            # Downloads stay testable: without the save dialog the editor falls back to a download.
+            context.add_init_script("delete Window.prototype.showSaveFilePicker; delete window.showSaveFilePicker;")
             context.add_init_script("window.qaExecuted = false; window.qaLayoutEvents = []; document.addEventListener('sf:layout', e => window.qaLayoutEvents.push(e.detail));")
             if storage_fault:
                 context.add_init_script("Storage.prototype.setItem = function () { throw new DOMException('synthetic quota denial', 'QuotaExceededError'); };")
