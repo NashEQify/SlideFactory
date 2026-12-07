@@ -1146,9 +1146,13 @@ function startEditor(doc) {
         choice('Arbeitsstand mit Notizen', () => download(false)),
         choice('Weitergabe ohne Notizen', () => download(true)),
       );
-      const hint = document.createElement('p');
-      hint.textContent = 'Ohne Referentennotizen, Kommentare und Post-its.';
-      body.append(list, hint);
+      const shared = list.lastElementChild,
+        note = document.createElement('span');
+      note.className = 'sf-choice-note';
+      note.textContent = 'Ohne Referentennotizen, Kommentare und Post-its';
+      shared.title = 'Weitergabe ohne Notizen: ohne Referentennotizen, Kommentare und Post-its';
+      shared.append(note);
+      body.append(list);
     } else if (kind === 'shapes') {
       const grid = document.createElement('div');
       grid.className = 'sf-shape-grid';
