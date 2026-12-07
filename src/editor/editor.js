@@ -743,10 +743,11 @@ function startEditor(doc) {
     redo ? doc.redo() : doc.undo();
   }
   doc.registerSettler('editor-panel-input', flushPanel);
+  // An open deep dive takes the notes and guidance panel, as in the presenter view.
   function renderPanel() {
-    const id = hooks.currentSlide()?.dataset.sfSlide;
+    const current = (openDive && doc.slide(openDive.id)) || doc.slides()[index],
+      id = current?.dataset.sfSlide;
     if (!id) return;
-    const current = doc.slides()[index];
     get('#sf-panel-slide').textContent = doc.isDeepDive(current)
       ? slideLabel(current)
       : `Folie ${doc.slideNumber(current)} von ${storyCount()}`;
@@ -759,7 +760,7 @@ function startEditor(doc) {
       field.dataset.slide = id;
     }
     get('#sf-addressed').checked = doc.meta.guidance[id]?.status === 'addressed';
-    noteEditor.editable(true);
+    noteEditor.editable(!openDive);
     get('#sf-guidance').readOnly = !interaction.editing;
   }
   function openPanel(mode) {
@@ -1572,7 +1573,9 @@ function startEditor(doc) {
     hint.replaceChildren(keyCap(), english ? 'Back' : 'Zurück');
     hint.title = close.title;
     deepDive.hidden = false;
+    flushPanel();
     openDive = { id, frame, opener };
+    renderPanel();
     positionDeepDive();
     deepDive.querySelector('button').focus({ preventScroll: true });
     presenter.sync();
@@ -1581,7 +1584,9 @@ function startEditor(doc) {
   function closeDeepDive(focus = true) {
     if (!openDive) return false;
     const { frame, opener } = openDive;
+    flushPanel();
     openDive = null;
+    renderPanel();
     previews.release(frame);
     deepDive.hidden = true;
     if (focus && opener?.isConnected) opener.focus({ preventScroll: true });
@@ -1591,6 +1596,10 @@ function startEditor(doc) {
   // Scaled to fit the main slide's stage with a visible margin, its name above it.
   function positionDeepDive() {
     if (!openDive) return;
+    // An open notes panel stays outside the backdrop, readable, with the deep dive's notes.
+    deepDive.style.bottom = notesPanel.hidden
+      ? ''
+      : `${Math.max(0, innerHeight - notesPanel.getBoundingClientRect().top)}px`;
     const rect = doc.deck.getBoundingClientRect(),
       header = deepDive.querySelector('.sf-deep-dive-header'),
       stage = deepDive.querySelector('.sf-deep-dive-stage'),

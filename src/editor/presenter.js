@@ -249,10 +249,6 @@ function createPresenter(doc, previews, owner) {
     active = null;
     clearInterval(ticker);
     ticker = null;
-    if (listening) {
-      window.removeEventListener('message', receive);
-      listening = false;
-    }
   }
   function timer(action) {
     track();
@@ -290,7 +286,37 @@ function createPresenter(doc, previews, owner) {
       feedback('Vollbild konnte nicht geöffnet werden. Die Präsentation bleibt verfügbar.', true);
     }
   }
+  // After a reload of this page an open popup asks again; adopt it if this window opened it.
+  function adopt(event) {
+    const command = event.data;
+    if (
+      disposed ||
+      (active && !active.window.closed) ||
+      !object(command) ||
+      command.protocol !== protocol ||
+      command.version !== version ||
+      command.deckId !== doc.meta.deckId ||
+      command.type !== 'command' ||
+      !['ready', 'ping'].includes(command.command) ||
+      typeof command.session !== 'string' ||
+      !event.source ||
+      event.source === window
+    )
+      return false;
+    let child = false;
+    try {
+      child = event.source.opener === window;
+    } catch {}
+    if (!child) return false;
+    if (active) detach(active);
+    active = { window: event.source, session: command.session, views: [], state: null };
+    clearInterval(ticker);
+    ticker = setInterval(clock, 250);
+    sync(null, true);
+    return true;
+  }
   function receive(event) {
+    if (adopt(event)) return;
     const command = event.data,
       channel = active;
     if (
@@ -316,6 +342,7 @@ function createPresenter(doc, previews, owner) {
     }
     const payload = command.payload;
     if (command.command === 'ready') sync(null, true);
+    else if (command.command === 'ping') clock();
     else if (command.command === 'navigate' && typeof payload.slideId === 'string') {
       const index = doc.slideIndex(payload.slideId);
       if (index >= 0) owner.goTo(index);
@@ -341,7 +368,9 @@ function createPresenter(doc, previews, owner) {
   function popupRuntime(config) {
     let state = null,
       connected = true,
-      closing = false;
+      closing = false,
+      heard = performance.now(),
+      asked = 0;
     const get = (id) => document.getElementById(id);
     const send = (command, payload = {}) => {
       if (!connected || !window.opener || window.opener.closed) {
@@ -473,11 +502,13 @@ function createPresenter(doc, previews, owner) {
         message.deckId !== config.deckId
       )
         return;
+      if (!connected) return;
+      // The presentation went away (reload or close): wait for it and ask again.
       if (message.type === 'disconnect') {
-        disconnect();
+        heard = performance.now() - 1500;
         return;
       }
-      if (!connected) return;
+      heard = performance.now();
       if (message.type === 'clock') {
         if (message.clock) clock(message.clock);
         return;
@@ -597,6 +628,16 @@ function createPresenter(doc, previews, owner) {
       wallClock();
       renderClock();
       if (!window.opener || window.opener.closed) disconnect();
+      else if (connected && performance.now() - heard > 1500) {
+        if (performance.now() - heard > 3000) {
+          get('connection').hidden = false;
+          get('connection').textContent = 'Verbindung wird wiederhergestellt …';
+        }
+        if (performance.now() - asked > 1000) {
+          asked = performance.now();
+          window.opener.postMessage({ ...config, type: 'command', command: 'ping', payload: {} }, '*');
+        }
+      }
     }, 250);
     window.addEventListener('pagehide', close, { once: true });
     wallClock();
@@ -696,5 +737,7 @@ iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transfo
     listening = false;
   }
   window.addEventListener('pagehide', dispose, { once: true });
+  window.addEventListener('message', receive);
+  listening = true;
   return { open, sync, fullscreen, dispose };
 }

@@ -374,3 +374,39 @@ def test_validate_rejects_invalid_deep_dive_markup(tmp_path, case):
     assert len(report['deepDiveErrors']) == 1
     error = report['deepDiveErrors'][0]['error']
     assert {'missing': 'missing', 'not-deep-dive': 'not a deep-dive', 'nested': 'no nesting', 'hidden': 'data-sf-hidden'}[case] in error
+
+
+def test_notes_panel_follows_open_deep_dive(tmp_path, browser_factory):
+    page = browser_factory(_deck(tmp_path))
+    _go(page, 'insights')
+    page.get_by_role('button', name='Referentennotizen', exact=True).click()
+    notes = page.get_by_role('textbox', name='Referentennotizen', exact=True)
+    expect(notes).to_have_text('Notiz zum Befund')
+    page.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
+    expect(_overlay(page)).to_be_visible()
+    expect(notes).to_have_text('Detailnotiz zum Deep Dive')
+    expect(page.locator('#sf-panel-slide')).to_have_text('Deep Dive · Spitzen im Detail')
+    # Readable above the backdrop; read-only while the overlay owns the keys (B, Escape).
+    assert page.evaluate('''() => { const r = document.querySelector('#sf-notes').getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + 20, r.top + 10); return !!hit.closest('.sf-notes-panel'); }''')
+    expect(notes).to_have_attribute('contenteditable', 'false')
+    page.keyboard.press('Escape')
+    expect(_overlay(page)).to_be_hidden()
+    expect(notes).to_have_text('Notiz zum Befund')
+    expect(notes).to_have_attribute('contenteditable', 'true')
+
+
+def test_presenter_reconnects_after_the_presentation_reloads(tmp_path, browser_factory):
+    page = browser_factory(_deck(tmp_path))
+    popup = _presenter(page)
+    expect(popup.locator('#slide')).to_have_value(_current(page))
+    page.reload()
+    page.wait_for_timeout(300)
+    _go(page, 'insights')
+    expect(popup.locator('#slide')).to_have_value('insights', timeout=6000)
+    page.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
+    expect(popup.locator('#deep-dive')).to_contain_text('Deep Dive offen: Spitzen im Detail')
+    expect(popup.locator('#notes')).to_have_text('Detailnotiz zum Deep Dive')
+    expect(popup.locator('#connection')).to_be_hidden()
+    popup.keyboard.press('Escape')
+    expect(_overlay(page)).to_be_hidden()
