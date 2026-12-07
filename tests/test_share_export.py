@@ -16,10 +16,10 @@ def test_share_copy_drops_notes_guidance_and_postits(tmp_path, browser_factory):
     page = browser_factory(_ready(tmp_path))
     _edit(page)
     _notes_guidance(page, 'PRIVATE_SPEAKER_NOTE', 'PRIVATE_AGENT_GUIDANCE')
-    page.get_by_role('button', name='Post-it einfügen', exact=True).click()
+    page.get_by_role('button', name='Insert Post-it', exact=True).click()
     expect(page.locator('#sf-deck [data-sf-postit]')).to_have_count(1)
 
-    shared = _download(page, tmp_path / 'shared.html', choice='Weitergabe ohne Notizen')
+    shared = _download(page, tmp_path / 'shared.html', choice='Shared copy without notes')
     expect(page.locator('#sf-save-state')).to_have_attribute('data-state', 'dirty')
     working = _download(page, tmp_path / 'working.html')
 
@@ -42,5 +42,5 @@ def test_share_copy_drops_notes_guidance_and_postits(tmp_path, browser_factory):
     expect(reopened.locator('#sf-deck > [data-sf-slide]')).to_have_count(len(kept['notes']))
     expect(reopened.locator('#sf-deck [data-sf-id="qa-text"]')).to_have_text('Fixture alpha beta')
     _edit(reopened)
-    reopened.get_by_role('button', name='Referentennotizen', exact=True).click()
-    expect(reopened.get_by_role('textbox', name='Referentennotizen', exact=True)).to_have_text('')
+    reopened.get_by_role('button', name='Speaker notes', exact=True).click()
+    expect(reopened.get_by_role('textbox', name='Speaker notes', exact=True)).to_have_text('')

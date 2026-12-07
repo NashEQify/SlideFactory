@@ -215,17 +215,17 @@ def browser_factory():
 
 def _presenter_action(page):
     """Open the presenter through its view-mode control, then restore test mode."""
-    editing = page.get_by_role("button", name="Fertig", exact=True).is_visible()
+    editing = page.get_by_role("button", name="Done", exact=True).is_visible()
     if editing:
-        page.get_by_role("button", name="Fertig", exact=True).click()
-    page.get_by_role("button", name="Referentenansicht", exact=True).click()
+        page.get_by_role("button", name="Done", exact=True).click()
+    page.get_by_role("button", name="Presenter view", exact=True).click()
     if editing:
-        page.get_by_role("button", name="Bearbeiten", exact=True).click()
+        page.get_by_role("button", name="Edit", exact=True).click()
 
 
 def _edit(page):
-    page.get_by_role("button", name="Bearbeiten", exact=True).click()
-    expect(page.get_by_role("button", name="Fertig", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Edit", exact=True).click()
+    expect(page.get_by_role("button", name="Done", exact=True)).to_be_visible()
 
 
 def _text(page, value):
@@ -237,7 +237,7 @@ def _text(page, value):
 
 
 def _draft_flushed(page):
-    expect(page.get_by_role("status")).to_contain_text(re.compile("Entwurf|draft", re.I))
+    expect(page.get_by_role("status")).to_contain_text(re.compile("draft", re.I))
 
 
 def _meta(page):
@@ -275,8 +275,8 @@ def _click_closing(locator):
     locator.evaluate("button => setTimeout(() => button.click(), 0)")
 
 
-def _download(page, destination, choice="Arbeitsstand mit Notizen"):
-    page.get_by_role("button", name="HTML speichern", exact=True).click()
+def _download(page, destination, choice="Working copy with notes"):
+    page.get_by_role("button", name="Save HTML", exact=True).click()
     with page.expect_download() as received:
         page.get_by_role("button", name=choice, exact=True).click()
     download = received.value
@@ -287,11 +287,11 @@ def _download(page, destination, choice="Arbeitsstand mit Notizen"):
 
 
 def _notes_guidance(page, note, guidance):
-    page.get_by_role("button", name="Referentennotizen", exact=True).click()
-    page.get_by_role("textbox", name="Referentennotizen", exact=True).fill(note)
-    page.get_by_role("button", name="Kommentare", exact=True).click()
-    page.get_by_role("textbox", name="Bearbeitungskommentar", exact=True).fill(guidance)
-    page.get_by_role("textbox", name="Bearbeitungskommentar", exact=True).blur()
+    page.get_by_role("button", name="Speaker notes", exact=True).click()
+    page.get_by_role("textbox", name="Speaker notes", exact=True).fill(note)
+    page.get_by_role("button", name="Comments", exact=True).click()
+    page.get_by_role("textbox", name="Editing comment", exact=True).fill(guidance)
+    page.get_by_role("textbox", name="Editing comment", exact=True).blur()
 
 
 @pytest.fixture
@@ -313,9 +313,9 @@ def images(tmp_path):
 
 
 def _import_file(page, path, *, replace=False):
-    label = "Bild ersetzen" if replace else "Bild einfügen"
+    label = "Replace image" if replace else "Insert image"
     page.get_by_role("button", name=label, exact=True).click()
-    page.get_by_label("Bilddatei auswählen", exact=True).set_input_files(path)
+    page.get_by_label("Choose image file", exact=True).set_input_files(path)
 
 
 def _file_event(page, event_type, path):
@@ -384,7 +384,7 @@ def test_offline_dependency(tmp_path, browser_factory):
         ids = _slide_ids(page)
         _edit(page)
         _text(page, "Offline direct work")
-        page.get_by_role("button", name="Fertig", exact=True).click()
+        page.get_by_role("button", name="Done", exact=True).click()
         expect(page.locator(f'[data-sf-id="{TEXT_ID}"]')).to_have_text("Offline direct work")
         page.locator("body").press("PageDown")
         expect(page.locator(f'[data-sf-slide="{ids[1]}"]')).to_be_visible()
@@ -454,15 +454,15 @@ def test_incomplete_serialization(tmp_path, browser_factory, images):
     _drag(page, _box(page), 40, 20)
     expected_frame = _frame(_box(page))
     _notes_guidance(page, "Exported notes", "Exported agent guidance")
-    page.get_by_role("combobox", name="Farbschema", exact=True).select_option("indigo-light")
+    page.get_by_role("combobox", name="Color scheme", exact=True).select_option("indigo-light")
     previous_images = _image_ids(page)
     _import_file(page, images["png"])
     image = _inserted_image(page, previous_images)
     original_image = _image_state(image)["src"]
     _assert_original_bytes(_image_state(image), images["png"])
     image.click()
-    page.get_by_role("button", name="Bild zuschneiden", exact=True).click()
-    page.get_by_role("slider", name="Bildausschnitt", exact=True).press("ArrowRight")
+    page.get_by_role("button", name="Crop image", exact=True).click()
+    page.get_by_role("slider", name="Image crop", exact=True).press("ArrowRight")
     # Saving while crop is active must commit the valid crop/frame atomically.
     saved = _download(page, tmp_path / "actual-download.html")
     expected_image = _image_state(image)
@@ -515,7 +515,7 @@ def test_coordinate_focus_ownership(tmp_path, browser_factory):
     x2 = frame.bounding_box()["x"]
     assert x1 > x0 and x2 - x1 > x1 - x0
     width0 = frame.bounding_box()["width"]
-    _drag(page, page.get_by_role("button", name="Größe ändern unten rechts", exact=True), 20, 15)
+    _drag(page, page.get_by_role("button", name="Resize bottom right", exact=True), 20, 15)
     assert frame.bounding_box()["width"] > width0
     target = page.locator(f'[data-sf-id="{TEXT_ID}"]')
     target.dblclick()
@@ -525,7 +525,7 @@ def test_coordinate_focus_ownership(tmp_path, browser_factory):
     after = target.evaluate("n => ({offset:getSelection().focusOffset,left:n.style.left,top:n.style.top})")
     assert after["offset"] != before["offset"]
     assert (after["left"], after["top"]) == (before["left"], before["top"])
-    assert page.get_by_role("spinbutton", name=re.compile(r"^(X|Y|Breite|Höhe|Width|Height)$", re.I)).count() == 0
+    assert page.get_by_role("spinbutton", name=re.compile(r"^(X|Y|Width|Height)$", re.I)).count() == 0
     assert page.locator('input[type="number"]').count() == 0
     events = page.evaluate("window.qaLayoutEvents")
     assert any(e.get("elementId") == BOX_ID and e.get("phase") == "commit" for e in events)
@@ -542,40 +542,40 @@ def test_image_transform_corruption(tmp_path, browser_factory, images):
     before_resize = _image_state(image)
     _assert_original_bytes(before_resize, images["png"])
     image.click()
-    _drag(page, page.get_by_role("button", name="Größe ändern unten rechts", exact=True), 25, 15)
+    _drag(page, page.get_by_role("button", name="Resize bottom right", exact=True), 25, 15)
     resized = _image_state(image)
     _assert_crop(resized)
     assert resized["frame"] != before_resize["frame"]
     assert float(resized["frame"]["width"].removesuffix("px")) / float(resized["frame"]["height"].removesuffix("px")) == pytest.approx(float(before_resize["frame"]["width"].removesuffix("px")) / float(before_resize["frame"]["height"].removesuffix("px")), rel=1e-5)
-    page.get_by_role("button", name="Bild zuschneiden", exact=True).click()
-    slider = page.get_by_role("slider", name="Bildausschnitt", exact=True)
+    page.get_by_role("button", name="Crop image", exact=True).click()
+    slider = page.get_by_role("slider", name="Image crop", exact=True)
     slider.press("ArrowRight")
     slider.press("ArrowRight")
     zoomed = _image_state(image)
     _drag(page, image, 8, 5)
     panned = _image_state(image)
     assert (panned["crop"]["x"], panned["crop"]["y"]) != (zoomed["crop"]["x"], zoomed["crop"]["y"])
-    _drag(page, page.get_by_role("button", name="Ausschnitt unten rechts", exact=True), -12, -8)
+    _drag(page, page.get_by_role("button", name="Crop bottom right", exact=True), -12, -8)
     handled = _image_state(image)
     _assert_crop(handled)
     assert handled["crop"] != panned["crop"] and handled["frame"] != panned["frame"]
-    page.get_by_role("button", name="Abbrechen", exact=True).click()
+    page.get_by_role("button", name="Cancel", exact=True).click()
     cancelled = _image_state(image)
     assert cancelled["crop"] == resized["crop"] and cancelled["frame"] == resized["frame"]
-    page.get_by_role("button", name="Bild zuschneiden", exact=True).click()
-    page.get_by_role("slider", name="Bildausschnitt", exact=True).press("ArrowRight")
-    page.get_by_role("button", name="Übernehmen", exact=True).click()
+    page.get_by_role("button", name="Crop image", exact=True).click()
+    page.get_by_role("slider", name="Image crop", exact=True).press("ArrowRight")
+    page.get_by_role("button", name="Apply", exact=True).click()
     applied = _image_state(image)
     _assert_crop(applied)
     assert applied["crop"] != resized["crop"] and applied["src"] == resized["src"]
-    page.get_by_role("button", name="Rückgängig", exact=True).click()
+    page.get_by_role("button", name="Undo", exact=True).click()
     image = page.locator(f'[data-sf-id="{resized["id"]}"]')
     undone = _image_state(image)
     assert undone["crop"] == resized["crop"] and undone["frame"] == resized["frame"]
     image.click()
-    page.get_by_role("button", name="Bild zuschneiden", exact=True).click()
-    page.get_by_role("slider", name="Bildausschnitt", exact=True).press("ArrowRight")
-    page.get_by_role("button", name="Übernehmen", exact=True).click()
+    page.get_by_role("button", name="Crop image", exact=True).click()
+    page.get_by_role("slider", name="Image crop", exact=True).press("ArrowRight")
+    page.get_by_role("button", name="Apply", exact=True).click()
     assert _image_state(image)["src"] == resized["src"]
     replacement_frame = _image_state(image)["frame"]
     _import_file(page, images["jpeg"], replace=True)
@@ -639,7 +639,7 @@ def test_identity_drift(tmp_path, browser_factory):
     expect(fresh.locator(f'[data-sf-slide="{order[0]}"]')).to_be_visible()
     fresh.locator("body").press("PageDown")
     expect(fresh.locator(f'[data-sf-slide="{order[1]}"]')).to_be_visible()
-    assert fresh.get_by_role("button", name=re.compile(r"Folie\s+2\b")).count() >= 1
+    assert fresh.get_by_role("button", name=re.compile(r"Slide\s+2\b")).count() >= 1
 
 
 # TC-007 (A7, L3 positive/negative) | INFRA: none
@@ -703,7 +703,7 @@ def test_layout_palette_coupling(tmp_path, browser_factory):
         assert set(schemes) == (MBB_SCHEMES if name == "mbb.html" else SCHEMES)
         ids = _object_ids(page)
         frame = _frame(_box(page))
-        selector = page.get_by_role("combobox", name="Farbschema", exact=True)
+        selector = page.get_by_role("combobox", name="Color scheme", exact=True)
         expect(selector).to_be_visible()
         assert page.get_by_role("combobox", name=re.compile("Template|Vorlage|Design", re.I)).count() == 0
         assert page.get_by_role("button", name=re.compile("Template|Vorlage", re.I)).count() == 0
@@ -776,7 +776,7 @@ def test_unsafe_external_content(tmp_path, browser_factory):
         _cli("validate", invalid, success=False)
         bad_page = browser_factory(invalid)
         expect(bad_page.get_by_role("alert")).to_be_visible()
-        expect(bad_page.get_by_role("button", name="HTML speichern", exact=True)).to_be_disabled()
+        expect(bad_page.get_by_role("button", name="Save HTML", exact=True)).to_be_disabled()
         assert invalid.read_bytes() == before
 
 

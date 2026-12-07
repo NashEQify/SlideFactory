@@ -63,7 +63,7 @@ def test_starter_opens_with_overview_matching_design_css(name, design):
 @pytest.mark.parametrize("name", STARTERS)
 def test_new_deck_leaves_overview_out(name, tmp_path):
     output = tmp_path / "deck.html"
-    subprocess.run([sys.executable, str(CLI), "new", "--template", str(ASSETS / name), "--output", str(output), "--title", "Neu"], check=True, capture_output=True)
+    subprocess.run([sys.executable, str(CLI), "new", "--template", str(ASSETS / name), "--output", str(output), "--title", "New"], check=True, capture_output=True)
     source = output.read_text()
     slides = _slides(source)
     assert slides and not any(marked for _, marked in slides)

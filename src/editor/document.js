@@ -70,24 +70,24 @@ async function createDocument() {
         element.dataset.sfKind !== 'text' ||
         !/^#[^#\s]+$/.test(element.getAttribute('href') || ''))
     )
-      throw Error('Ein Folienlink benötigt ein Textobjekt <a> mit href="#Folienkennung".');
+      throw Error('A slide link needs a text object <a> with href="#slide-id".');
   };
   // Optional timing: data-sf-duration (s), data-sf-part (label) and data-sf-part-duration (s, part budget).
   const seconds = (value) =>
     /^\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 0;
   function validateTiming(slide) {
     if (slide.hasAttribute('data-sf-duration') && !seconds(slide.dataset.sfDuration))
-      throw Error('Ungültige Foliendauer.');
+      throw Error('Invalid slide duration.');
     if (
       slide.hasAttribute('data-sf-part') &&
       (!slide.dataset.sfPart.trim() || slide.dataset.sfPart.length > 80)
     )
-      throw Error('Ungültige Teilbezeichnung.');
+      throw Error('Invalid part label.');
     if (
       slide.hasAttribute('data-sf-part-duration') &&
       (!slide.hasAttribute('data-sf-part') || !seconds(slide.dataset.sfPartDuration))
     )
-      throw Error('Ungültige Teildauer.');
+      throw Error('Invalid part duration.');
   }
   const isHidden = (slide) => slide.hasAttribute('data-sf-hidden');
   // Deep-dive slides (data-sf-deep-dive) stay out of the storyline; triggers open them as an overlay.
@@ -134,9 +134,9 @@ async function createDocument() {
   };
   function validate(candidateMeta = meta, candidateDeck = deck) {
     if (!candidateDeck || !metadataNode || !schemesNode || !themeNode)
-      throw Error('Diese Datei ist kein vollständiges SlideFactory-Dokument.');
+      throw Error('This file is not a complete SlideFactory document.');
     if (!plainObject(candidateMeta) || candidateMeta.schemaVersion !== 1)
-      throw Error('Die Dokumentversion wird nicht unterstützt.');
+      throw Error('This document version is not supported.');
     for (const key of [
       'deckId',
       'revision',
@@ -146,38 +146,38 @@ async function createDocument() {
       'colorScheme',
     ]) {
       if (typeof candidateMeta[key] !== 'string' || (!candidateMeta[key] && key !== 'title'))
-        throw Error(`Ungültige Dokumentangabe: ${key}.`);
+        throw Error(`Invalid document field: ${key}.`);
     }
     if (
       candidateMeta.postitsVisible !== undefined &&
       typeof candidateMeta.postitsVisible !== 'boolean'
     )
-      throw Error('Ungültige Post-it-Sichtbarkeit.');
+      throw Error('Invalid post-it visibility.');
     if (
       candidateMeta.backgroundColor !== undefined &&
       (typeof candidateMeta.backgroundColor !== 'string' ||
         !/^#[0-9a-f]{6}$/i.test(candidateMeta.backgroundColor))
     )
-      throw Error('Ungültige Hintergrundfarbe.');
+      throw Error('Invalid background color.');
     if (candidateMeta.pageWidth !== 1600 || candidateMeta.pageHeight !== 900)
-      throw Error('Ungültiges Folienformat (erwartet: 1600 × 900).');
+      throw Error('Invalid slide format (expected: 1600 × 900).');
     if (!plainObject(schemes) || !schemes[candidateMeta.colorScheme])
-      throw Error('Das Farbschema fehlt.');
+      throw Error('The color scheme is missing.');
     for (const scheme of Object.values(schemes)) {
       if (!plainObject(scheme) || typeof scheme.label !== 'string' || !plainObject(scheme.tokens))
-        throw Error('Ungültiges Farbschema.');
+        throw Error('Invalid color scheme.');
       for (const key of tokens) {
         if (
           typeof scheme.tokens[key] !== 'string' ||
           !/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(scheme.tokens[key])
         )
-          throw Error(`Ungültiger Farbwert: ${key}.`);
+          throw Error(`Invalid color value: ${key}.`);
       }
     }
     const slideNodes = [...candidateDeck.querySelectorAll('[data-sf-slide]')];
     const ids = new Set(),
       slideIds = new Set();
-    if (!slideNodes.length) throw Error('Das Dokument enthält keine Folien.');
+    if (!slideNodes.length) throw Error('The document contains no slides.');
     for (const slide of slideNodes) {
       const id = slide.dataset.sfSlide;
       if (
@@ -186,7 +186,7 @@ async function createDocument() {
         !id ||
         ids.has(id)
       )
-        throw Error('Folienkennungen fehlen oder sind doppelt.');
+        throw Error('Slide IDs are missing or duplicated.');
       ids.add(id);
       slideIds.add(id);
       validateTiming(slide);
@@ -199,14 +199,14 @@ async function createDocument() {
         !['text', 'box', 'image'].includes(element.dataset.sfKind) ||
         !element.closest('[data-sf-slide]')
       )
-        throw Error('Objektkennungen fehlen, sind doppelt oder haben keinen gültigen Typ.');
+        throw Error('Object IDs are missing, duplicated or lack a valid type.');
       ids.add(id);
       if (
         element.hasAttribute('data-sf-layout') &&
         (!['flow', 'inline'].includes(element.dataset.sfLayout) ||
           element.dataset.sfKind === 'image')
       )
-        throw Error('Ungültiger Layoutmodus.');
+        throw Error('Invalid layout mode.');
       validateLink(element);
       if (element.dataset.sfKind === 'image') {
         const originals = element.querySelectorAll('img'),
@@ -216,7 +216,7 @@ async function createDocument() {
           img.parentElement !== element ||
           !/^data:image\/(?:png|jpeg|webp|svg\+xml)(?:;|,)/i.test(img.getAttribute('src') || '')
         )
-          throw Error('Ein Bildrahmen benötigt genau ein direkt eingebettetes Originalbild.');
+          throw Error('An image frame needs exactly one directly embedded original image.');
         const crop = JSON.parse(element.dataset.sfCrop || 'null');
         const nw = Number(img.getAttribute('width')),
           nh = Number(img.getAttribute('height'));
@@ -234,46 +234,46 @@ async function createDocument() {
           nw <= 0 ||
           nh <= 0
         )
-          throw Error('Ungültiger Bildausschnitt oder fehlende Originalgröße.');
+          throw Error('Invalid image crop or missing original size.');
         const frame = ['left', 'top', 'width', 'height'].map((name) => {
           const value = element.style[name];
           if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)px$/.test(value) || !Number.isFinite(parseFloat(value)))
-            throw Error('Bildrahmen benötigen endliche Position und Größe in Pixeln.');
+            throw Error('Image frames need a finite position and size in pixels.');
           return parseFloat(value);
         });
         const fw = frame[2],
           fh = frame[3];
-        if (fw <= 0 || fh <= 0) throw Error('Bildrahmen benötigen eine positive Breite und Höhe.');
+        if (fw <= 0 || fh <= 0) throw Error('Image frames need a positive width and height.');
         if (Math.abs((crop.w * nw) / (crop.h * nh) / (fw / fh) - 1) > 0.00001)
-          throw Error('Bildausschnitt und Rahmen haben unterschiedliche Seitenverhältnisse.');
+          throw Error('Image crop and frame have different aspect ratios.');
       }
     }
     if (candidateDeck.querySelector('[data-sf-draft-asset],[data-sf-snapshot-asset]'))
-      throw Error('Nicht aufgelöster Originalbild-Verweis.');
+      throw Error('Unresolved original image reference.');
     for (const key of ['notes', 'guidance']) {
-      if (!plainObject(candidateMeta[key])) throw Error(`Ungültige ${key}-Angaben.`);
+      if (!plainObject(candidateMeta[key])) throw Error(`Invalid ${key} data.`);
       for (const [id, value] of Object.entries(candidateMeta[key])) {
-        if (!slideIds.has(id)) throw Error(`Verweis auf eine fehlende Folie: ${id}.`);
+        if (!slideIds.has(id)) throw Error(`Reference to a missing slide: ${id}.`);
         if (key === 'notes' && typeof value !== 'string')
-          throw Error('Referentennotizen müssen Text sein.');
+          throw Error('Speaker notes must be text.');
         if (
           key === 'guidance' &&
           (!plainObject(value) ||
             typeof value.text !== 'string' ||
             !['open', 'addressed'].includes(value.status))
         )
-          throw Error('Ungültiger Hinweis für den Agenten.');
+          throw Error('Invalid guidance for the agent.');
       }
     }
     if (candidateMeta.notesFormat !== undefined) {
-      if (!plainObject(candidateMeta.notesFormat)) throw Error('Ungültige Notizformate.');
+      if (!plainObject(candidateMeta.notesFormat)) throw Error('Invalid note formats.');
       for (const [id, format] of Object.entries(candidateMeta.notesFormat)) {
-        if (!slideIds.has(id)) throw Error('Notizformat ohne Folie.');
+        if (!slideIds.has(id)) throw Error('Note format without a slide.');
         notesCodec.validate(format);
       }
     }
     if (candidateMeta.notesProvenance !== undefined) {
-      if (!plainObject(candidateMeta.notesProvenance)) throw Error('Ungültige Notizenherkunft.');
+      if (!plainObject(candidateMeta.notesProvenance)) throw Error('Invalid notes provenance.');
       for (const [id, value] of Object.entries(candidateMeta.notesProvenance)) {
         if (
           !slideIds.has(id) ||
@@ -281,11 +281,11 @@ async function createDocument() {
           typeof value.html !== 'string' ||
           typeof value.text !== 'string'
         )
-          throw Error('Ungültige Notizenherkunft.');
+          throw Error('Invalid notes provenance.');
       }
     }
     if (document.querySelector('script[src],link[rel="stylesheet"][href]'))
-      throw Error('Externe Laufzeitdateien sind nicht zulässig.');
+      throw Error('External runtime files are not allowed.');
     return true;
   }
   try {
@@ -304,8 +304,7 @@ async function createDocument() {
       .map((byte) => byte.toString(16).padStart(2, '0'))
       .join('');
   } catch {
-    storageMessage =
-      'Sicherer Browserentwurf nicht verfügbar. Bitte die vollständige HTML-Datei speichern.';
+    storageMessage = 'Safe browser draft unavailable. Please save the complete HTML file.';
   }
   originalBase = null;
   const namespace = `${storageKey}:${base.revision}:${base.fingerprint}:`;
@@ -314,7 +313,7 @@ async function createDocument() {
   const imageSource = (src) =>
     typeof src === 'string' && /^data:image\/(?:png|jpeg|webp|svg\+xml)(?:;|,)/i.test(src);
   function asset(src, dimensions = {}) {
-    if (!assetSource(src)) throw Error('Das Originalbild ist nicht gültig eingebettet.');
+    if (!assetSource(src)) throw Error('The original image is not validly embedded.');
     let entry = assetBySource.get(src);
     if (!entry) {
       entry = freeze({
@@ -409,7 +408,7 @@ async function createDocument() {
   function titleFor(slide) {
     return [...slide.querySelectorAll('[data-sf-kind="text"]')].find(titleCandidate);
   }
-  const titleText = (node) => (node?.textContent || 'Folie').trim().slice(0, 160);
+  const titleText = (node) => (node?.textContent || 'Slide').trim().slice(0, 160);
   function rebuildIndexes() {
     objects.clear();
     slideNodes.clear();
@@ -448,7 +447,7 @@ async function createDocument() {
     slideOrder = Object.freeze(slideOrder);
     inventoryView = new Proxy(inventoryEntries, {
       set() {
-        throw Error('Die Folienübersicht ist schreibgeschützt.');
+        throw Error('The slide inventory is read-only.');
       },
       deleteProperty() {
         return false;
@@ -564,7 +563,7 @@ async function createDocument() {
         d.kind,
       )
     )
-      throw Error('Ungültiger Bearbeitungsbereich.');
+      throw Error('Invalid edit scope.');
     const allowed = {
       slide: ['kind', 'id'],
       'slide-order': ['kind', 'id'],
@@ -575,8 +574,7 @@ async function createDocument() {
       subtree: ['kind', 'id'],
       placement: ['kind', 'id', 'slideId', 'parentId', 'beforeId'],
     }[d.kind];
-    if (Object.keys(d).some((key) => !allowed.includes(key)))
-      throw Error('Ungültige Bereichsangabe.');
+    if (Object.keys(d).some((key) => !allowed.includes(key))) throw Error('Invalid scope.');
     if (d.kind === 'meta') {
       if (
         !Array.isArray(d.path) ||
@@ -589,7 +587,7 @@ async function createDocument() {
             ['__proto__', 'prototype', 'constructor'].includes(key),
         )
       )
-        throw Error('Ungültiger Metadatenpfad.');
+        throw Error('Invalid metadata path.');
       if (
         [
           'schemaVersion',
@@ -601,11 +599,11 @@ async function createDocument() {
           'pageHeight',
         ].includes(d.path[0])
       )
-        throw Error('Die gespeicherte Dokumentidentität ist unveränderlich.');
+        throw Error('The saved document identity cannot change.');
     } else {
-      if (typeof d.id !== 'string' || !d.id) throw Error('Objektkennung fehlt.');
+      if (typeof d.id !== 'string' || !d.id) throw Error('Object ID is missing.');
       if (['subtree', 'placement'].includes(d.kind) && slideNodes.has(d.id))
-        throw Error('Textänderungen dürfen keine ganze Folie erfassen.');
+        throw Error('Text edits must not cover a whole slide.');
       if (['style', 'attrs'].includes(d.kind)) {
         const names = d.kind === 'style' ? d.properties : d.names;
         if (
@@ -613,7 +611,7 @@ async function createDocument() {
           !names.length ||
           names.some((name) => typeof name !== 'string' || !/^[a-zA-Z][-a-zA-Z0-9:]*$/.test(name))
         )
-          throw Error('Ungültige lokale Eigenschaft.');
+          throw Error('Invalid local property.');
         if (
           d.kind === 'attrs' &&
           names.some(
@@ -623,7 +621,7 @@ async function createDocument() {
               name.startsWith('data-sf-runtime-'),
           )
         )
-          throw Error('Identitäts- und Laufzeitattribute sind keine editierbaren Werte.');
+          throw Error('Identity and runtime attributes are not editable values.');
       }
       if (
         d.kind === 'placement' &&
@@ -631,13 +629,13 @@ async function createDocument() {
           typeof d.parentId !== 'string' ||
           (d.beforeId != null && typeof d.beforeId !== 'string'))
       )
-        throw Error('Ungültige Einfügeposition.');
+        throw Error('Invalid insert position.');
     }
     return d;
   }
   function normalize(scopes) {
     if (!Array.isArray(scopes) || !scopes.length || scopes.length > 1024)
-      throw Error('Ein lokaler Bearbeitungsbereich fehlt.');
+      throw Error('A local edit scope is missing.');
     const result = [];
     for (const source of scopes) {
       const d = checkDescriptor(copyValue(source));
@@ -765,7 +763,7 @@ async function createDocument() {
         ? known
         : anchor?.querySelector(`[data-sf-id="${CSS.escape(d.id)}"]`) || null;
     if (element && element.parentElement.closest('[data-sf-id],[data-sf-slide]') !== anchor)
-      throw Error('Der stabile Elternanker passt nicht zum Objekt.');
+      throw Error('The stable parent anchor does not match the object.');
     return element;
   }
   function placementParent(d, value, lookup = nodeFor) {
@@ -775,10 +773,10 @@ async function createDocument() {
       !parent ||
       parent.closest('[data-sf-slide]')?.dataset.sfSlide !== d.slideId
     )
-      throw Error('Der stabile Elternanker fehlt.');
+      throw Error('The stable parent anchor is missing.');
     for (const index of value.parentPath || []) {
       parent = untrackedChildren(parent)[index];
-      if (!parent) throw Error('Der lokale Elternpfad fehlt.');
+      if (!parent) throw Error('The local parent path is missing.');
     }
     return parent;
   }
@@ -788,10 +786,10 @@ async function createDocument() {
       parentId = anchor?.dataset.sfId || anchor?.dataset.sfSlide,
       parentPath = [];
     if (parentId !== d.parentId || anchor.closest('[data-sf-slide]')?.dataset.sfSlide !== d.slideId)
-      throw Error('Die Objektposition hat keinen passenden Elternanker.');
+      throw Error('The object position has no matching parent anchor.');
     for (let node = parent; node !== anchor; node = node.parentElement) {
       const index = untrackedChildren(node.parentElement).indexOf(node);
-      if (index < 0 || parentPath.length >= 128) throw Error('Der lokale Elternpfad ist ungültig.');
+      if (index < 0 || parentPath.length >= 128) throw Error('The local parent path is invalid.');
       parentPath.unshift(index);
     }
     const siblings = placementNodes(parent),
@@ -841,7 +839,7 @@ async function createDocument() {
       scopeIds.set(state, scopeIds.get(authored));
       return state;
     }
-    if (!element) throw Error('Das bearbeitete Objekt ist nicht mehr verfügbar.');
+    if (!element) throw Error('The edited object is no longer available.');
     if (d.kind === 'style') return readStyles(element, d.properties);
     if (d.kind === 'attrs')
       return Object.fromEntries(
@@ -853,7 +851,7 @@ async function createDocument() {
     if (d.kind === 'subtree') return authoredState(element);
     if (d.kind === 'image') {
       const img = element.querySelector(':scope > img');
-      if (!img) throw Error('Das Originalbild fehlt.');
+      if (!img) throw Error('The original image is missing.');
       return {
         asset: asset(img.getAttribute('src'), {
           width: img.getAttribute('width'),
@@ -880,9 +878,9 @@ async function createDocument() {
   }
   function begin(label, scopes, { mode = 'input', before } = {}) {
     const descriptors = normalize(scopes);
-    if (!['input', 'preview'].includes(mode)) throw Error('Ungültiger Bearbeitungsmodus.');
+    if (!['input', 'preview'].includes(mode)) throw Error('Invalid edit mode.');
     if (before && baselines.get(before) !== json(descriptors))
-      throw Error('Die lokale Ausgangslage passt nicht zum Bearbeitungsbereich.');
+      throw Error('The local baseline does not match the edit scope.');
     const baseline = before || capture(descriptors),
       token = Object.freeze({});
     const roots = new Map();
@@ -947,7 +945,7 @@ async function createDocument() {
   }
   function inflateHtml(html) {
     if (typeof html !== 'string' || html.length > 64 * 1024 * 1024)
-      throw Error('Ungültiger lokaler HTML-Bereich.');
+      throw Error('Invalid local HTML scope.');
     const template = document.createElement('template');
     template.innerHTML = html;
     if (
@@ -956,12 +954,12 @@ async function createDocument() {
         '[data-sf-transient],[data-sf-runtime-text],[data-sf-draft-asset],[data-sf-snapshot-asset]',
       )
     )
-      throw Error('Ungültiger lokaler Quelltext.');
+      throw Error('Invalid local source.');
     for (const img of template.content.querySelectorAll('img[data-sf-journal-asset]')) {
       const id = img.getAttribute('data-sf-journal-asset'),
         original = assets.get(id);
       if (!original || img.hasAttribute('src'))
-        throw Error('Der Originalbild-Verweis fehlt oder ist beschädigt.');
+        throw Error('The original image reference is missing or damaged.');
       img.setAttribute('src', original.src);
       img.removeAttribute('data-sf-journal-asset');
     }
@@ -990,17 +988,17 @@ async function createDocument() {
       const before = value.beforeId ? lookup(value.beforeId) : null,
         after = value.afterId ? lookup(value.afterId) : null;
       if (!staging && value.beforeId && !before && value.afterId && !after)
-        throw Error('Der Folienanker fehlt.');
+        throw Error('The slide anchor is missing.');
       if (
         (before && before.parentElement !== targetDeck) ||
         (after && after.parentElement !== targetDeck) ||
         before === existing ||
         after === existing
       )
-        throw Error('Ungültiger Folienanker.');
+        throw Error('Invalid slide anchor.');
       const node = d.kind === 'slide' ? inflateHtml(value.html) : existing;
       if (!node || node.dataset.sfSlide !== d.id || node.tagName !== 'SECTION')
-        throw Error('Die Folienidentität fehlt.');
+        throw Error('The slide identity is missing.');
       existing?.remove();
       const anchor = before || after?.nextElementSibling || null;
       targetDeck.insertBefore(node, anchor);
@@ -1021,7 +1019,7 @@ async function createDocument() {
         (before && (before.parentElement !== parent || before === element)) ||
         (value.beforeId && !before)
       )
-        throw Error('Der stabile Einfügeanker fehlt.');
+        throw Error('The stable insert anchor is missing.');
       const siblings = placementNodes(parent).filter((node) => node !== element),
         anchorIndex = before ? siblings.indexOf(before) : siblings.length,
         offset = value.beforeOffset || 0;
@@ -1031,19 +1029,19 @@ async function createDocument() {
           .slice(anchorIndex - offset, anchorIndex)
           .some((node) => node.nodeType === 1 && node.hasAttribute('data-sf-id'))
       )
-        throw Error('Die lokale Einfügeposition passt nicht zum Anker.');
+        throw Error('The local insert position does not match the anchor.');
       const target = siblings[anchorIndex - offset] || null;
       const next = inflateHtml(value.html);
       if (next.dataset.sfId !== d.id)
-        throw Error('Die Objektkennung im Einfügebereich stimmt nicht.');
+        throw Error('The object ID in the insert scope does not match.');
       element?.remove();
       parent.insertBefore(next, target);
       return;
     }
-    if (!element) throw Error('Der lokale Zielbereich fehlt.');
+    if (!element) throw Error('The local target scope is missing.');
     if (d.kind === 'subtree') {
       const next = inflateHtml(value.html);
-      if (next.dataset.sfId !== d.id) throw Error('Die Objektkennung wurde verändert.');
+      if (next.dataset.sfId !== d.id) throw Error('The object ID was changed.');
       element.replaceWith(next);
     }
     if (d.kind === 'style') writeStyles(element, value);
@@ -1054,7 +1052,7 @@ async function createDocument() {
       }
     if (d.kind === 'image') {
       const original = assets.get(value.asset);
-      if (!original) throw Error('Das Originalbild fehlt.');
+      if (!original) throw Error('The original image is missing.');
       let img = element.querySelector(':scope > img');
       if (!img) {
         img = document.createElement('img');
@@ -1075,34 +1073,33 @@ async function createDocument() {
       key === 'postitsVisible' &&
       (d.path.length !== 1 || (value.present && typeof value.value !== 'boolean'))
     )
-      throw Error('Ungültige Post-it-Sichtbarkeit.');
+      throw Error('Invalid post-it visibility.');
     if (
       key === 'backgroundColor' &&
       (d.path.length !== 1 || (value.present && !/^#[0-9a-f]{6}$/i.test(value.value)))
     )
-      throw Error('Ungültige Hintergrundfarbe.');
+      throw Error('Invalid background color.');
     if (key === 'colorScheme' && (d.path.length !== 1 || !schemes[meta.colorScheme]))
-      throw Error('Das Farbschema fehlt.');
+      throw Error('The color scheme is missing.');
     if (['notes', 'guidance', 'notesProvenance', 'notesFormat'].includes(key)) {
       if (d.path.length !== 2 || !slideNodes.has(id))
-        throw Error('Notizen und Hinweise benötigen eine gültige Folie.');
+        throw Error('Notes and comments need a valid slide.');
       if (!value.present) return;
       const entry = value.value;
       if (key === 'notesFormat') notesCodec.validate(entry);
-      if (key === 'notes' && typeof entry !== 'string')
-        throw Error('Referentennotizen müssen Text sein.');
+      if (key === 'notes' && typeof entry !== 'string') throw Error('Speaker notes must be text.');
       if (
         key === 'guidance' &&
         (!plainObject(entry) ||
           typeof entry.text !== 'string' ||
           !['open', 'addressed'].includes(entry.status))
       )
-        throw Error('Ungültiger Hinweis für den Agenten.');
+        throw Error('Invalid guidance for the agent.');
       if (
         key === 'notesProvenance' &&
         (!plainObject(entry) || typeof entry.html !== 'string' || typeof entry.text !== 'string')
       )
-        throw Error('Ungültige Notizenherkunft.');
+        throw Error('Invalid notes provenance.');
     }
   }
   function validateImage(element) {
@@ -1120,7 +1117,7 @@ async function createDocument() {
       nw <= 0 ||
       nh <= 0
     )
-      throw Error('Ein Bildrahmen benötigt genau ein direktes Original mit gültiger Größe.');
+      throw Error('An image frame needs exactly one direct original with a valid size.');
     if (
       !crop ||
       !['x', 'y', 'w', 'h'].every((k) => Number.isFinite(crop[k])) ||
@@ -1131,11 +1128,11 @@ async function createDocument() {
       crop.x + crop.w > 1.000001 ||
       crop.y + crop.h > 1.000001
     )
-      throw Error('Ungültiger Bildausschnitt.');
+      throw Error('Invalid image crop.');
     const geometry = ['left', 'top', 'width', 'height'].map((name) => {
       const value = element.style[name];
       if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)px$/.test(value) || !Number.isFinite(parseFloat(value)))
-        throw Error('Bildrahmen benötigen endliche Pixelwerte.');
+        throw Error('Image frames need finite pixel values.');
       return parseFloat(value);
     });
     if (
@@ -1143,7 +1140,7 @@ async function createDocument() {
       geometry[3] <= 0 ||
       Math.abs((crop.w * nw) / (crop.h * nh) / (geometry[2] / geometry[3]) - 1) > 0.00001
     )
-      throw Error('Bildausschnitt und Rahmen müssen dasselbe Seitenverhältnis haben.');
+      throw Error('Image crop and frame must have the same aspect ratio.');
   }
   function validateScopes(session) {
     if (session.descriptors.some((d) => ['slide', 'slide-order'].includes(d.kind))) {
@@ -1154,7 +1151,7 @@ async function createDocument() {
           (nodeFor(d.id) !== session.roots.get(d.id)?.element ||
             nodeFor(d.id)?.parentElement !== deck)
         )
-          throw Error('Ungültige Folienverschiebung.');
+          throw Error('Invalid slide move.');
       }
       return;
     }
@@ -1179,14 +1176,14 @@ async function createDocument() {
               : known;
       if (!element) {
         if (d.kind === 'placement') continue;
-        throw Error('Das bearbeitete Objekt fehlt.');
+        throw Error('The edited object is missing.');
       }
       if (
         d.kind === 'placement' &&
         (element.closest('[data-sf-slide]')?.dataset.sfSlide !== d.slideId ||
           element.parentElement.closest('[data-sf-id],[data-sf-slide]') !== nodeFor(d.parentId))
       )
-        throw Error('Die Einfügeposition wurde verändert.');
+        throw Error('The insert position was changed.');
       const promoted =
         d.kind === 'subtree' &&
         old?.kind === 'text' &&
@@ -1200,7 +1197,7 @@ async function createDocument() {
           element.dataset.sfKind !== old.kind ||
           element.parentElement !== old.parent)
       )
-        throw Error('Eine lokale Bearbeitung darf Identität und Elternanker nicht verändern.');
+        throw Error('A local edit must not change identity or parent anchor.');
       if (slideNodes.get(d.id) === element) {
         if (
           !['style', 'attrs'].includes(d.kind) ||
@@ -1208,7 +1205,7 @@ async function createDocument() {
           element.hasAttribute('data-sf-id') ||
           !element.classList.contains('sf-slide')
         )
-          throw Error('Die Folienidentität wurde verändert.');
+          throw Error('The slide identity was changed.');
         validateTiming(element);
         continue;
       }
@@ -1225,13 +1222,13 @@ async function createDocument() {
           !['text', 'box', 'image'].includes(node.dataset.sfKind) ||
           !node.closest('[data-sf-slide]')
         )
-          throw Error('Objektkennungen fehlen, sind doppelt oder haben einen ungültigen Typ.');
+          throw Error('Object IDs are missing, duplicated or have an invalid type.');
         added.set(id, node);
         if (
           node.hasAttribute('data-sf-layout') &&
           (!['flow', 'inline'].includes(node.dataset.sfLayout) || node.dataset.sfKind === 'image')
         )
-          throw Error('Ungültiger Layoutmodus.');
+          throw Error('Invalid layout mode.');
         validateLink(node);
         if (node.dataset.sfKind === 'image') validateImage(node);
       }
@@ -1516,7 +1513,7 @@ async function createDocument() {
     const excess = bytes() - historyBudget;
     if (excess > 0)
       emit('storage', {
-        message: `Die letzte Änderung überschreitet das Verlaufslimit um ${Math.ceil(excess / 1024 / 1024)} MiB und bleibt rückgängig machbar. Bitte HTML speichern.`,
+        message: `The last change exceeds the history limit by ${Math.ceil(excess / 1024 / 1024)} MiB and can still be undone. Please save HTML.`,
       });
     gcAssets();
   }
@@ -1608,7 +1605,7 @@ async function createDocument() {
     return update(token, mutate) && commit(token);
   }
   function registerSettler(name, callback) {
-    if (typeof callback !== 'function') throw Error('Ungültiger Abschlussmechanismus.');
+    if (typeof callback !== 'function') throw Error('Invalid completion callback.');
     settlers.set(name, callback);
     return () => settlers.delete(name);
   }
@@ -1639,7 +1636,7 @@ async function createDocument() {
     sequence++;
     const detail = affected(entry.changes);
     prepareJournal(entry.changes, 'before');
-    emit('change', { seq: sequence, label: 'Rückgängig', phase: 'undo', ...detail });
+    emit('change', { seq: sequence, label: 'Undo', phase: 'undo', ...detail });
     return true;
   }
   function redo() {
@@ -1651,7 +1648,7 @@ async function createDocument() {
     sequence++;
     const detail = affected(entry.changes);
     prepareJournal(entry.changes, 'after');
-    emit('change', { seq: sequence, label: 'Wiederholen', phase: 'redo', ...detail });
+    emit('change', { seq: sequence, label: 'Redo', phase: 'redo', ...detail });
     return true;
   }
   function ticket({ slideId, elementId } = {}) {
@@ -1689,8 +1686,7 @@ async function createDocument() {
   }
   function storageFailure() {
     if (!storageMessage) {
-      storageMessage =
-        'Browserentwurf nicht verfügbar. Bitte die vollständige HTML-Datei speichern.';
+      storageMessage = 'Browser draft unavailable. Please save the complete HTML file.';
       emit('storage', { message: storageMessage });
     }
   }
@@ -1700,7 +1696,7 @@ async function createDocument() {
     try {
       for (const id of entry.assetRefs) {
         const original = assets.get(id);
-        if (!original) throw Error('Das Originalbild fehlt.');
+        if (!original) throw Error('The original image is missing.');
         if (!id.startsWith('new:') || storedAssets.has(id)) continue;
         const assetKey = `${namespace}asset:${id}`;
         localStorage.setItem(
@@ -1725,7 +1721,7 @@ async function createDocument() {
       }
       if (storageMessage) {
         storageMessage = '';
-        emit('storage', { message: 'Browserentwurf wieder verfügbar.' });
+        emit('storage', { message: 'Browser draft available again.' });
       }
       return true;
     } catch {
@@ -1811,7 +1807,7 @@ async function createDocument() {
         }
       function admit(change) {
         if (admitted.has(change)) return;
-        if (visiting.has(change)) throw Error('Zyklische lokale Einfügeanker.');
+        if (visiting.has(change)) throw Error('Cyclic local insert anchors.');
         visiting.add(change);
         if (change.descriptor.kind === 'placement') {
           const parent = placements.get(change.descriptor.parentId);
@@ -1889,23 +1885,23 @@ async function createDocument() {
     scheduleCheckpoint();
   }
   function checkRecordValue(d, value) {
-    if (!plainObject(value)) throw Error('Ungültiger Bereichswert im Browserentwurf.');
+    if (!plainObject(value)) throw Error('Invalid scope value in the browser draft.');
     if (
       d.kind === 'meta' &&
       (typeof value.present !== 'boolean' ||
         (value.present && !Object.prototype.hasOwnProperty.call(value, 'value')))
     )
-      throw Error('Ungültiger Metadatenwert.');
+      throw Error('Invalid metadata value.');
     if (['slide', 'slide-order'].includes(d.kind)) {
       if (d.kind === 'slide' && typeof value.present !== 'boolean')
-        throw Error('Ungültiger Folienwert.');
+        throw Error('Invalid slide value.');
       if (d.kind === 'slide-order' || value.present) {
         if (
           ![value.beforeId, value.afterId].every(
             (id) => id === null || (typeof id === 'string' && id !== d.id),
           )
         )
-          throw Error('Ungültiger Folienanker.');
+          throw Error('Invalid slide anchor.');
       }
       if (d.kind === 'slide' && value.present) {
         if (
@@ -1914,7 +1910,7 @@ async function createDocument() {
           Object.keys(value.metadata).sort().join(',') !==
             'guidance,notes,notesFormat,notesProvenance'
         )
-          throw Error('Ungültige gespeicherte Folie.');
+          throw Error('Invalid saved slide.');
         for (const entry of Object.values(value.metadata))
           checkRecordValue({ kind: 'meta' }, entry);
       }
@@ -1924,7 +1920,7 @@ async function createDocument() {
       (d.kind === 'subtree' || value.present) &&
       typeof value.html !== 'string'
     )
-      throw Error('Ungültiger Quelltextbereich.');
+      throw Error('Invalid source scope.');
     if (
       d.kind === 'placement' &&
       (typeof value.present !== 'boolean' ||
@@ -1932,7 +1928,7 @@ async function createDocument() {
           (typeof value.parentId !== 'string' ||
             (value.beforeId !== null && typeof value.beforeId !== 'string'))))
     )
-      throw Error('Ungültiger Platzierungswert.');
+      throw Error('Invalid placement value.');
     if (
       d.kind === 'placement' &&
       ((value.parentPath !== undefined &&
@@ -1942,24 +1938,24 @@ async function createDocument() {
         (value.beforeOffset !== undefined &&
           (!Number.isSafeInteger(value.beforeOffset) || value.beforeOffset < 0)))
     )
-      throw Error('Ungültiger lokaler Platzierungsanker.');
+      throw Error('Invalid local placement anchor.');
     if (d.kind === 'style' || d.kind === 'attrs') {
       const names = d.kind === 'style' ? d.properties : d.names;
       if (
         Object.keys(value).length !== names.length ||
         names.some((n) => !Object.prototype.hasOwnProperty.call(value, n))
       )
-        throw Error('Eigenschaftsliste stimmt nicht überein.');
+        throw Error('Property list does not match.');
       for (const entry of Object.values(value)) {
         if (d.kind === 'attrs' && entry !== null && typeof entry !== 'string')
-          throw Error('Ungültiger Attributwert.');
+          throw Error('Invalid attribute value.');
         if (
           d.kind === 'style' &&
           (!plainObject(entry) ||
             typeof entry.value !== 'string' ||
             !['', 'important'].includes(entry.priority))
         )
-          throw Error('Ungültiger Stilwert.');
+          throw Error('Invalid style value.');
       }
     }
     if (
@@ -1969,7 +1965,7 @@ async function createDocument() {
         typeof value.crop !== 'string' ||
         !plainObject(value.style))
     )
-      throw Error('Ungültiger Originalbildbereich.');
+      throw Error('Invalid original image scope.');
   }
   try {
     const raw = localStorage.getItem(storageKey);
@@ -1977,22 +1973,21 @@ async function createDocument() {
       const head = JSON.parse(raw);
       if (head.draftVersion !== 2 || json(head.base) !== json(base)) {
         localStorage.removeItem(storageKey);
-        draftMessage = 'Älterer Browserentwurf verworfen; diese Datei ist der aktuelle Stand.';
+        draftMessage = 'Older browser draft discarded; this file is the current version.';
       } else {
-        if (typeof head.head !== 'string' || !head.head) throw Error('Der Entwurfskopf fehlt.');
+        if (typeof head.head !== 'string' || !head.head) throw Error('The draft head is missing.');
         const chain = [],
           seen = new Set();
         let id = head.head,
           total = 0,
           previousSeq = Infinity;
         while (id) {
-          if (seen.has(id) || chain.length >= 512) throw Error('Ungültige Entwurfskette.');
+          if (seen.has(id) || chain.length >= 512) throw Error('Invalid draft chain.');
           seen.add(id);
           const entryRaw = localStorage.getItem(`${namespace}entry:${id}`);
-          if (!entryRaw) throw Error('Ein Entwurfseintrag fehlt.');
+          if (!entryRaw) throw Error('A draft entry is missing.');
           total += entryRaw.length * 2;
-          if (total > 128 * 1024 * 1024)
-            throw Error('Der Entwurf überschreitet das Wiederherstellungslimit.');
+          if (total > 128 * 1024 * 1024) throw Error('The draft exceeds the recovery limit.');
           const entry = JSON.parse(entryRaw);
           if (
             !plainObject(entry) ||
@@ -2005,9 +2000,8 @@ async function createDocument() {
             !Array.isArray(entry.assetRefs) ||
             (entry.prev !== null && typeof entry.prev !== 'string')
           )
-            throw Error('Ungültiger Entwurfseintrag.');
-          if (entry.seq === previousSeq && !entry.checkpoint)
-            throw Error('Ungültige Entwurfsreihenfolge.');
+            throw Error('Invalid draft entry.');
+          if (entry.seq === previousSeq && !entry.checkpoint) throw Error('Invalid draft order.');
           previousSeq = entry.seq;
           if (
             entry.slideOrder !== undefined &&
@@ -2017,7 +2011,7 @@ async function createDocument() {
               entry.slideOrder.some((id) => typeof id !== 'string' || !id) ||
               new Set(entry.slideOrder).size !== entry.slideOrder.length)
           )
-            throw Error('Ungültige Folienreihenfolge im Kontrollpunkt.');
+            throw Error('Invalid slide order in the checkpoint.');
           for (const change of entry.changes) {
             checkDescriptor(change.descriptor);
             checkRecordValue(change.descriptor, change.after);
@@ -2027,13 +2021,13 @@ async function createDocument() {
             json(refs) !== json([...new Set(entry.assetRefs)].sort()) ||
             refs.length !== entry.assetRefs.length
           )
-            throw Error('Ungültige Originalbild-Verweise.');
+            throw Error('Invalid original image references.');
           for (const reference of refs)
             if (!assets.has(reference)) {
               if (!/^new:[a-zA-Z0-9-]+$/.test(reference))
-                throw Error('Ein Originalbild-Verweis fehlt.');
+                throw Error('An original image reference is missing.');
               const assetRaw = localStorage.getItem(`${namespace}asset:${reference}`);
-              if (!assetRaw) throw Error('Ein neues Originalbild fehlt.');
+              if (!assetRaw) throw Error('A new original image is missing.');
               const original = JSON.parse(assetRaw);
               if (
                 original.id !== reference ||
@@ -2044,14 +2038,14 @@ async function createDocument() {
                 original.width <= 0 ||
                 original.height <= 0
               )
-                throw Error('Ungültiges neues Originalbild.');
+                throw Error('Invalid new original image.');
               const stored = freeze({ ...original, bytes: original.src.length * 2 });
               assets.set(reference, stored);
               assetBySource.set(original.src, stored);
             }
           chain.push(entry);
           id = entry.prev;
-          if (entry.checkpoint && id !== null) throw Error('Ungültiger Entwurfskontrollpunkt.');
+          if (entry.checkpoint && id !== null) throw Error('Invalid draft checkpoint.');
         }
         // Recovery alone materializes a detached complete candidate, then admits atomically.
         const candidate = deck.cloneNode(true),
@@ -2070,7 +2064,7 @@ async function createDocument() {
               d = change.descriptor,
               existing = lookup(d.id);
             if (d.kind === 'subtree' && (existing?.dataset.sfSlide || !existing))
-              throw Error('Der lokale Wiederherstellungsbereich fehlt.');
+              throw Error('The local recovery scope is missing.');
             const previousIds =
               ['subtree', 'placement', 'slide'].includes(d.kind) && existing
                 ? [existing, ...existing.querySelectorAll('[data-sf-id]')]
@@ -2091,7 +2085,7 @@ async function createDocument() {
                   candidateIndex.get(id).parentElement !== candidate,
               )
             )
-              throw Error('Die Folienreihenfolge passt nicht zum Kontrollpunkt.');
+              throw Error('The slide order does not match the checkpoint.');
             for (const id of entry.slideOrder) candidate.append(candidateIndex.get(id));
           }
         }
@@ -2114,11 +2108,11 @@ async function createDocument() {
         for (const { change, seq, previousIds } of replayed)
           projectChange(change, seq, null, previousIds);
         recoveredDraft = true;
-        draftMessage = 'Passender Browserentwurf wiederhergestellt.';
+        draftMessage = 'Matching browser draft restored.';
       }
     }
   } catch (error) {
-    draftMessage = `Browserentwurf verworfen: ${error.message} Die Datei bleibt unverändert.`;
+    draftMessage = `Browser draft discarded: ${error.message} The file is unchanged.`;
   }
   applyTheme();
   function moveSlide(id, delta) {
@@ -2127,7 +2121,7 @@ async function createDocument() {
       position = slidePositions.get(id),
       target = slideOrder[position + delta];
     if (!slide || !target) return false;
-    return run('Folie verschieben', [{ kind: 'slide-order', id }], () =>
+    return run('Move slide', [{ kind: 'slide-order', id }], () =>
       deck.insertBefore(slide, delta < 0 ? target : target.nextElementSibling),
     );
   }
@@ -2175,7 +2169,7 @@ async function createDocument() {
     if (!slide || isDeepDive(slide) || (!isHidden(slide) && visibleSlides().length === 1))
       return false;
     return run(
-      isHidden(slide) ? 'Folie einblenden' : 'Folie ausblenden',
+      isHidden(slide) ? 'Show slide' : 'Hide slide',
       [{ kind: 'attrs', id, names: ['data-sf-hidden'] }],
       () => slide.toggleAttribute('data-sf-hidden'),
     );
@@ -2185,7 +2179,7 @@ async function createDocument() {
     const slide = slideNodes.get(id);
     if (!slide || slideOrder.length === 1 || (!offStory(slide) && visibleSlides().length === 1))
       return false;
-    return run('Folie löschen', [{ kind: 'slide', id }], () => {
+    return run('Delete slide', [{ kind: 'slide', id }], () => {
       slide.remove();
       for (const key of ['notes', 'notesFormat', 'notesProvenance', 'guidance'])
         if (meta[key]) delete meta[key][id];
@@ -2208,7 +2202,7 @@ async function createDocument() {
       clone.querySelectorAll('#sf-deck [data-sf-postit]').forEach((node) => node.remove());
     }
     clone.querySelector('#sf-document').textContent = json(savedMeta);
-    clone.querySelector('title').textContent = meta.title || 'Präsentation';
+    clone.querySelector('title').textContent = meta.title || 'Presentation';
     validate(savedMeta, clone.querySelector('#sf-deck'));
     return '<!DOCTYPE html>\n' + clone.outerHTML;
   }

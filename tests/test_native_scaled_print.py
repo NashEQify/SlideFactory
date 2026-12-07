@@ -81,10 +81,10 @@ def test_native_scaled_flow_survives_saved_handoff(tmp_path, browser_factory):
     assert stage.evaluate('e=>[e.offsetWidth,e.offsetHeight,getComputedStyle(e).transform]') == [1920, 1080, 'matrix(0.833333, 0, 0, 0.833333, 0, 0)']
     before = page.locator('#sf-document').text_content()
     for mode in ('slides', 'notes'):
-        page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-        page.get_by_label('Inhalt', exact=True).select_option(mode)
+        page.get_by_role('button', name='Print/PDF', exact=True).click()
+        page.get_by_label('Content', exact=True).select_option(mode)
         with page.expect_popup() as opened:
-            page.get_by_role('button', name='Drucken', exact=True).click()
+            page.get_by_role('button', name='Print', exact=True).click()
         popup = opened.value
         expect(popup.locator('html')).to_have_attribute('data-sf-print-ready', 'true', timeout=8000)
         text = _render(popup, f'dialog-{mode}', notes=mode == 'notes')

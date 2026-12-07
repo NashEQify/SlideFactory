@@ -57,7 +57,7 @@ fields it retains normal input behavior. Escape returns from text editing to
 the object selection.
 
 An optional narrow thumbnail strip helps navigation and storyline overview.
-The **Kommentare** area opens beside the slide on demand and stays associated
+The **Comments** area opens beside the slide on demand and stays associated
 with that slide. It does not obscure the working canvas or open live chat. Speaker
 notes remain separate and are immediately editable in either mode. The notes
 toolbar contains B/I, a pt dropdown and two square list pictograms. Text controls
@@ -123,11 +123,11 @@ by real download/reopen and crop/undo tests.
 ## Save feedback
 
 Keep complete-file saving visible, with language that distinguishes browser-local
-changes from the saved handoff file. **Fertig** leaves editing; **HTML speichern**
+changes from the saved handoff file. **Done** leaves editing; **Save HTML**
 creates the complete current file. A note or inserted image must be included in
 the same save. The user's existing browser/file/chat handoff remains the workflow.
 
-The download action honestly reports `HTML-Download gestartet`; it cannot
+The download action honestly reports `HTML download started`; it cannot
 confirm final disk placement. A separate persistent footer notice now distinguishes
 opened-file state, unsaved browser changes (including accepted recovery) and
 download started. Done, navigation and other messages do not erase it. Further

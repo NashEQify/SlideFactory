@@ -55,7 +55,7 @@ Start the chat in the private engagement's work folder and say:
 The agent gives a new deck fresh identity, authors the story and individual
 compositions, and returns **one complete HTML**. No app or new repository is
 required. The user opens it, edits, selects a color scheme, leaves guidance and
-uses `HTML speichern`. Next chat turn names that downloaded current file.
+uses `Save HTML`. Next chat turn names that downloaded current file.
 Ordinary revision works directly on it; the starter is not applied again.
 
 ## Authority and responsibilities

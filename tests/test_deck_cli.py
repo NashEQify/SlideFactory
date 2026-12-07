@@ -42,7 +42,7 @@ def cli(*args, success=True):
 
 def source():
     metadata = dict(schemaVersion=1, deckId="deck-original", revision="rev-original", title="Original", templateId="synthetic", templateVersion="1.0.0", colorScheme="dark", pageWidth=1600, pageHeight=900, notes={"one":"Speaker", "two":"Other"}, guidance={"one":{"text":"Keep it", "status":"addressed", "extension":17}, "two":{"text":"", "status":"open"}}, extension={"nested":[1, {"human":"preserved"}]})
-    scheme = {"dark":{"label":"Dunkel", "tokens":TOKENS}}
+    scheme = {"dark":{"label":"Dark", "tokens":TOKENS}}
     theme = ":root{" + "".join(f"--sf-{key}:{value};" for key,value in TOKENS.items()) + "}"
     return ("<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>Original</title>\n"
         "<style id=\"shared-design\">/* authored */ .custom { color: #abc; }</style>\n"
@@ -264,7 +264,7 @@ def test_append_fragment_and_safe_svg_asset_redaction(deck, tmp_path):
 
 def test_scheme_selection_preserves_all_authored_source(deck, tmp_path):
     data = deck.read_bytes()
-    schemes = {"dark":{"label":"Dunkel", "tokens":TOKENS}, "light":{"label":"Hell", "tokens":{**TOKENS,"background":"#ffffff","text":"#123"}}}
+    schemes = {"dark":{"label":"Dark", "tokens":TOKENS}, "light":{"label":"Light", "tokens":{**TOKENS,"background":"#ffffff","text":"#123"}}}
     data = re.sub(rb'(<script id="sf-color-schemes"[^>]*>).*?(</script>)', lambda match: match[1] + json.dumps(schemes).encode() + match[2], data, flags=re.S)
     deck.write_bytes(data)
     output = tmp_path / "light.html"
@@ -326,21 +326,21 @@ def test_image_frame_positions_require_finite_pixels_and_reject_atomically(deck,
 def test_inspect_keeps_data_labels_and_redacts_only_actual_asset_urls(deck):
     before=deck.read_bytes()
     meta=metadata(before)
-    meta["title"]="Metadata: Bitte prüfen; Data: Q1"
-    meta["guidance"]["one"]["text"]="Metadata: Bitte erhalten; Data: Q1"
-    meta["notes"]["one"]="Data: Q1 bleibt lesbar"
-    meta["extension"]["description"]="Metadata: zusätzliche Information; Data: Q1"
+    meta["title"]="Metadata: Please check; Data: Q1"
+    meta["guidance"]["one"]["text"]="Metadata: Please keep; Data: Q1"
+    meta["notes"]["one"]="Data: Q1 stays readable"
+    meta["extension"]["description"]="Metadata: additional information; Data: Q1"
     meta["extension"]["asset"]='data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg"> private asset bytes </svg>'
     updated=re.sub(rb'(<script id="sf-document"[^>]*>).*?(</script>)',lambda match:match[1]+json.dumps(meta).encode()+match[2],before,flags=re.S)
     deck.write_bytes(updated)
-    cli("set-text",deck,"--element","title-one","--text","Data: Q1 und Metadata: Text")
+    cli("set-text",deck,"--element","title-one","--text","Data: Q1 and Metadata: Text")
     authored=deck.read_bytes()
     result=json.loads(cli("inspect",deck).stdout)
     assert result["metadata"]["title"]==meta["title"]
     assert result["metadata"]["guidance"]["one"]["text"]==meta["guidance"]["one"]["text"]
     assert result["metadata"]["notes"]["one"]==meta["notes"]["one"]
     assert result["metadata"]["extension"]["description"]==meta["extension"]["description"]
-    assert result["slides"][0]["objects"][0]["text"]=="Data: Q1 und Metadata: Text"
+    assert result["slides"][0]["objects"][0]["text"]=="Data: Q1 and Metadata: Text"
     assert result["metadata"]["extension"]["asset"]=="[embedded asset omitted]"
     assert "private asset bytes" not in json.dumps(result)
     focused=json.loads(cli("inspect",deck,"--slide","one").stdout)

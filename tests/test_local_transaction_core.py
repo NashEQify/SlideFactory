@@ -200,7 +200,7 @@ def test_font_nudge_crop_and_history_do_not_capture_unrelated_slides(tmp_path, b
     _probe(page, first)
     text.click()
     page.keyboard.press("Escape")
-    page.get_by_role("button", name="Schrift vergrößern", exact=True).click()
+    page.get_by_role("button", name="Increase font size", exact=True).click()
     font_after = text.evaluate(size)
     assert font_after != font_before
     box.click()
@@ -208,12 +208,12 @@ def test_font_nudge_crop_and_history_do_not_capture_unrelated_slides(tmp_path, b
     moved = _placement(box)
     assert moved != frame_before
     image.click()
-    page.get_by_role("button", name="Bild zuschneiden", exact=True).click()
-    page.get_by_label("Bildausschnitt", exact=True).fill("1.5")
-    page.get_by_role("button", name="Übernehmen", exact=True).click()
+    page.get_by_role("button", name="Crop image", exact=True).click()
+    page.get_by_label("Image crop", exact=True).fill("1.5")
+    page.get_by_role("button", name="Apply", exact=True).click()
     crop_after = image.get_attribute("data-sf-crop")
     assert crop_after != crop_before
-    undo = page.get_by_role("button", name="Rückgängig", exact=True)
+    undo = page.get_by_role("button", name="Undo", exact=True)
     undo.click()
     assert image.get_attribute("data-sf-crop") == crop_before and _placement(box) == moved
     undo.click()
@@ -241,7 +241,7 @@ def test_input_without_beforeinput_undo_restores_original_markup(tmp_path, brows
       n.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:'event'}));
     }""")
     target.press("Escape")
-    page.get_by_role("button", name="Rückgängig", exact=True).click()
+    page.get_by_role("button", name="Undo", exact=True).click()
     assert target.inner_html() == original, "fallback must use the focus baseline, not already-mutated DOM"
     page.keyboard.press('Control+Shift+z')
     expect(target).to_have_text("Input delivered without its beforeinput event")
@@ -266,7 +266,7 @@ def test_composition_has_no_idle_commit_and_one_undo(tmp_path, browser_factory):
     }""")
     page.clock.fast_forward(2000)
     expect(target).to_have_text("前")
-    expect(page.get_by_role("button", name="Rückgängig", exact=True)).to_be_disabled()
+    expect(page.get_by_role("button", name="Undo", exact=True)).to_be_disabled()
     target.evaluate("""n=>{
       n.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,cancelable:true,
         inputType:'insertCompositionText',data:'前後',isComposing:true}));
@@ -276,9 +276,9 @@ def test_composition_has_no_idle_commit_and_one_undo(tmp_path, browser_factory):
       n.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:'前後'}));
     }""")
     target.press("Escape")
-    page.get_by_role("button", name="Rückgängig", exact=True).click()
+    page.get_by_role("button", name="Undo", exact=True).click()
     assert target.inner_html() == original
-    expect(page.get_by_role("button", name="Rückgängig", exact=True)).to_be_disabled()
+    expect(page.get_by_role("button", name="Undo", exact=True)).to_be_disabled()
     page.keyboard.press('Control+Shift+z')
     expect(target).to_have_text("前後")
 
@@ -296,8 +296,8 @@ def test_native_history_in_text_and_notes_uses_owner_order(tmp_path, browser_fac
         page.keyboard.insert_text("First committed owner contribution")
         target.press("Escape")
     else:
-        page.get_by_role("button", name="Referentennotizen", exact=True).click()
-        target = page.get_by_role("textbox", name="Referentennotizen", exact=True)
+        page.get_by_role("button", name="Speaker notes", exact=True).click()
+        target = page.get_by_role("textbox", name="Speaker notes", exact=True)
         target.fill("First committed owner contribution")
         target.blur()
     box = _object(page, box_id)
@@ -335,16 +335,16 @@ def test_cancelled_crop_never_recovers_but_pagehide_accepts_input_and_gesture(tm
     _edit(page)
     image = _object(page, image_id)
     original_crop, original_frame = image.get_attribute("data-sf-crop"), _frame(image)
-    page.get_by_role("button", name="Referentennotizen", exact=True).click()
-    notes = page.get_by_role("textbox", name="Referentennotizen", exact=True)
+    page.get_by_role("button", name="Speaker notes", exact=True).click()
+    notes = page.get_by_role("textbox", name="Speaker notes", exact=True)
     notes.fill("Accepted note before cancelled crop")
     notes.blur()
-    page.get_by_role("button", name="Referentennotizen", exact=True).click()
+    page.get_by_role("button", name="Speaker notes", exact=True).click()
     image.click()
-    page.get_by_role("button", name="Bild zuschneiden", exact=True).click()
-    page.get_by_label("Bildausschnitt", exact=True).fill("1.6")
+    page.get_by_role("button", name="Crop image", exact=True).click()
+    page.get_by_label("Image crop", exact=True).fill("1.6")
     assert image.get_attribute("data-sf-crop") != original_crop
-    page.get_by_role("button", name="Abbrechen", exact=True).click()
+    page.get_by_role("button", name="Cancel", exact=True).click()
     page.wait_for_function("Object.values(localStorage).some(v=>v.includes('Accepted note before cancelled crop'))")
     page.reload()
     assert _meta(page)["notes"][first] == "Accepted note before cancelled crop"
@@ -360,7 +360,7 @@ def test_cancelled_crop_never_recovers_but_pagehide_accepts_input_and_gesture(tm
     box = _object(page, box_id)
     before = _placement(box)
     box.click()
-    grip = page.get_by_label("Objekt verschieben", exact=True).bounding_box()
+    grip = page.get_by_label("Move object", exact=True).bounding_box()
     assert grip
     x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
     page.mouse.move(x, y)
@@ -379,9 +379,9 @@ def test_owner_note_input_survives_immediate_presenter_close(tmp_path, browser_f
     path, first, _, _, _ = _fixture(tmp_path)
     page = browser_factory(path)
     popup = _presenter(page)
-    expect(popup.get_by_role("region", name="Referentennotizen", exact=True)).to_have_text("Original normalized speaker notes")
-    page.get_by_role("button", name="Referentennotizen", exact=True).click()
-    notes = page.get_by_role("textbox", name="Referentennotizen", exact=True)
+    expect(popup.get_by_role("region", name="Speaker notes", exact=True)).to_have_text("Original normalized speaker notes")
+    page.get_by_role("button", name="Speaker notes", exact=True).click()
+    notes = page.get_by_role("textbox", name="Speaker notes", exact=True)
     notes.fill("Owner contribution before popup close")
     popup.close()
     notes.blur()
@@ -397,27 +397,27 @@ def test_view_resource_budget_and_clock_projection_isolation(tmp_path, browser_f
     page = browser_factory(path)
     if surface == "thumbnails":
         _edit(page)
-        overview = page.get_by_role("button", name="Folienübersicht", exact=True)
+        overview = page.get_by_role("button", name="Slide overview", exact=True)
         # Both populated designs start with overview open. Establish its public
         # hidden state instead of assuming that the first toggle opens it.
         if overview.get_attribute("aria-pressed") == "true":
             overview.click()
         for _ in range(2):
             overview.click()
-            expect(page.get_by_role("button", name=re.compile(r"^Folie 1$"))).to_be_visible()
+            expect(page.get_by_role("button", name=re.compile(r"^Slide 1$"))).to_be_visible()
             for number in (1, 8, 15, 22, 29, 36, 40):
-                page.get_by_role("button", name=re.compile(rf"^Folie {number}$")).scroll_into_view_if_needed()
+                page.get_by_role("button", name=re.compile(rf"^Slide {number}$")).scroll_into_view_if_needed()
                 _settled_frames(page)
-                frames = page.locator('iframe[title^="Vorschau Folie"]')
+                frames = page.locator('iframe[title^="Preview Slide"]')
                 from test_thumbnail_coverage import assert_thumbnail_coverage
                 assert assert_thumbnail_coverage(page) == frames.count(), "only viewport-demanded thumbnails keep browsing contexts"
             overview.click()
             _settled_frames(page)
-            expect(page.locator('iframe[title^="Vorschau Folie"]')).to_have_count(0)
+            expect(page.locator('iframe[title^="Preview Slide"]')).to_have_count(0)
         return
     page.clock.install()
     popup = _presenter(page)
-    expect(popup.get_by_role("region", name="Referentennotizen", exact=True)).to_have_text("Original normalized speaker notes")
+    expect(popup.get_by_role("region", name="Speaker notes", exact=True)).to_have_text("Original normalized speaker notes")
     expect(popup.locator('iframe')).to_have_count(2)
     _probe(page, first)
     popup.evaluate("""()=>{

@@ -31,7 +31,7 @@ def test_text_surface_intent_cancel_and_offline_handoff(tmp_path, browser_factor
     _drag(page, text, 50, 24)
     moved = _style(text)
     assert moved != original and text.get_attribute('contenteditable') == 'false'
-    page.get_by_role('button', name='Rückgängig', exact=True).click()
+    page.get_by_role('button', name='Undo', exact=True).click()
     assert _style(text) == original, 'one drag must be one undo unit'
     # A real click at the start of Beta places the insertion point there.
     point = text.evaluate('''e=>{const r=document.createRange();r.setStart(e.firstChild,6);r.setEnd(e.firstChild,7);const b=r.getBoundingClientRect();return [b.x+.2,b.y+b.height/2]}''')
@@ -67,15 +67,15 @@ def test_text_surface_intent_cancel_and_offline_handoff(tmp_path, browser_factor
     assert abs(dx-40/scale)<.2 and abs(dy-20/scale)<.2
     assert flow.evaluate('e=>e.style.position') == ''
     assert flow.evaluate('e=>e.parentElement.style.transform') == 'scale(0.8)'
-    page.get_by_role('button', name='Rückgängig', exact=True).click(); assert _style(flow)==before
+    page.get_by_role('button', name='Undo', exact=True).click(); assert _style(flow)==before
     _drag(page, flow, 40, 20)
     committed = _style(flow)
     # Save through a genuine keyboard activation while a text click is pending.
     page.mouse.move(*_point(text)); page.mouse.down()
-    save = page.get_by_role('button', name='HTML speichern', exact=True); save.focus()
+    save = page.get_by_role('button', name='Save HTML', exact=True); save.focus()
     saved = tmp_path / 'text-saved.html'
     save.press('Enter')
-    with page.expect_download() as download: page.get_by_role('button', name='Arbeitsstand mit Notizen', exact=True).press('Enter')
+    with page.expect_download() as download: page.get_by_role('button', name='Working copy with notes', exact=True).press('Enter')
     download.value.save_as(saved); page.mouse.up()
     assert text.get_attribute('contenteditable') == 'false'
     _cli('validate', saved)
@@ -98,14 +98,14 @@ def test_editorial_shapes_and_preserved_intro_text(tmp_path, browser_factory):
         circle.click(); assert circle.get_attribute('data-sf-shape') == 'oval'
     circle=page.locator('[data-sf-id="approach-circle-1"]'); original=_style(circle)
     _drag(page,circle,25,15); assert _style(circle)!=original
-    _drag(page,page.get_by_role('button',name='Größe ändern unten rechts',exact=True),12,8)
-    page.get_by_role('button',name='Füllfarbe',exact=True).click()
+    _drag(page,page.get_by_role('button',name='Resize bottom right',exact=True),12,8)
+    page.get_by_role('button',name='Fill color',exact=True).click()
     page.get_by_role('button',name='#ff595e',exact=True).click()
     assert circle.evaluate('e=>getComputedStyle(e.querySelector("ellipse")).fill')=='rgb(255, 89, 94)'
     circle.click(); state=_style(circle); page.keyboard.press('Delete'); expect(circle).to_have_count(0)
-    page.get_by_role('button',name='Rückgängig',exact=True).click(); assert _style(circle)==state
+    page.get_by_role('button',name='Undo',exact=True).click(); assert _style(circle)==state
     line=page.locator('[data-sf-id="approach-connector"]'); x,y=_point(line,.25)
-    page.mouse.click(x,y); page.get_by_role('button',name='Kantenfarbe',exact=True).click()
+    page.mouse.click(x,y); page.get_by_role('button',name='Border color',exact=True).click()
     page.get_by_role('button',name='#1982c4',exact=True).click()
     assert line.evaluate('e=>getComputedStyle(e.querySelector("line")).stroke')=='rgb(25, 130, 196)'
     page.locator('#sf-slide-choice').select_option('intro')
@@ -114,7 +114,7 @@ def test_editorial_shapes_and_preserved_intro_text(tmp_path, browser_factory):
     page.keyboard.press('Delete'); expect(panel).to_have_count(0)
     assert page.locator('[data-sf-id="intro-title"]').inner_text()==title
     assert page.locator('[data-sf-slide="intro"]>[data-sf-kind="text"]').count()==5
-    page.get_by_role('button',name='Rückgängig',exact=True).click(); expect(panel).to_have_count(1)
+    page.get_by_role('button',name='Undo',exact=True).click(); expect(panel).to_have_count(1)
     saved=_download(page,tmp_path/'editorial-saved.html'); _cli('validate',saved)
     reopened=browser_factory(saved)
     assert reopened.locator('[data-sf-shape]').count()==5

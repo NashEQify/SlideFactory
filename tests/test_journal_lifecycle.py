@@ -17,7 +17,7 @@ def test_removed_presenter_writer_commands_cannot_mutate_owner(tmp_path, browser
     with page.expect_popup() as opened:
         _presenter_action(page)
     popup = opened.value
-    expect(popup.locator('#connection')).to_have_text('Mit Präsentation verbunden.')
+    expect(popup.locator('#connection')).to_have_text('Connected to the presentation.')
     packet = page.evaluate("qaMessages.find(message=>message.command==='ready')")
     packet.update(command=command, payload={'slideId':first, 'epoch':0, 'text':'Obsolete writer', 'action':'undo'})
     popup.evaluate("packet=>opener.postMessage(packet,'*')", packet)
@@ -30,17 +30,17 @@ def test_recovered_removed_object_does_not_poison_later_checkpoint(tmp_path, bro
     page = browser_factory(_ready(tmp_path)); _edit(page)
     first = _slide_ids(page)[0]
     before = set(page.locator('#sf-deck [data-sf-kind="image"]').evaluate_all('nodes=>nodes.map(n=>n.dataset.sfId)'))
-    page.get_by_role('button', name='Bild einfügen', exact=True).click()
-    page.get_by_label('Bilddatei auswählen', exact=True).set_input_files(images['png'])
+    page.get_by_role('button', name='Insert image', exact=True).click()
+    page.get_by_label('Choose image file', exact=True).set_input_files(images['png'])
     page.wait_for_function('count=>document.querySelectorAll(\'#sf-deck [data-sf-kind="image"]\').length===count', arg=len(before)+1)
     after = set(page.locator('#sf-deck [data-sf-kind="image"]').evaluate_all('nodes=>nodes.map(n=>n.dataset.sfId)'))
     added = (after-before).pop(); target=page.locator(f'[data-sf-id="{added}"]')
     target.click(); page.keyboard.press('ArrowRight')
-    undo=page.get_by_role('button', name='Rückgängig', exact=True)
+    undo=page.get_by_role('button', name='Undo', exact=True)
     undo.click(); undo.click(); expect(target).to_have_count(0)
     page.reload(); expect(target).to_have_count(0); _edit(page)
-    page.get_by_role('button', name='Referentennotizen', exact=True).click()
-    field=page.get_by_role('textbox', name='Referentennotizen', exact=True)
+    page.get_by_role('button', name='Speaker notes', exact=True).click()
+    field=page.get_by_role('textbox', name='Speaker notes', exact=True)
     field.evaluate("""field => {
       for(let i=0;i<132;i++) {
         field.value='Accepted note '+i;
@@ -66,13 +66,13 @@ def test_thumbnail_fallback_releases_frames_outside_current_window(tmp_path, bro
     page.add_init_script('window.IntersectionObserver=undefined')
     page.reload(); _edit(page)
     ids = _slide_ids(page)
-    page.get_by_label('Folie auswählen', exact=True).select_option(ids[30])
+    page.get_by_label('Choose slide', exact=True).select_option(ids[30])
     frames = page.locator('.sf-thumbnails iframe')
     from test_thumbnail_coverage import assert_thumbnail_coverage
     assert assert_thumbnail_coverage(page) == frames.count()
     page.locator('.sf-thumbnails').evaluate('e=>e.scrollTop=0')
     assert_thumbnail_coverage(page)
-    page.get_by_role('button', name='Folienübersicht', exact=True).click()
+    page.get_by_role('button', name='Slide overview', exact=True).click()
     expect(frames).to_have_count(0)
 
 
@@ -90,17 +90,17 @@ def test_old_popup_close_cannot_detach_reopened_presenter(tmp_path, browser_fact
     }""")
     with page.expect_popup() as opened:
         _presenter_action(page)
-    old=opened.value; expect(old.locator('#connection')).to_have_text('Mit Präsentation verbunden.')
+    old=opened.value; expect(old.locator('#connection')).to_have_text('Connected to the presentation.')
     page.evaluate('window.qaOld=window.qaLatest')
     old.close()
     page.wait_for_function("qaDelayed.some(packet=>packet.data.command==='close')")
     with page.expect_popup() as reopened:
         _presenter_action(page)
-    new=reopened.value; expect(new.locator('#connection')).to_have_text('Mit Präsentation verbunden.')
+    new=reopened.value; expect(new.locator('#connection')).to_have_text('Connected to the presentation.')
     page.evaluate("""() => {
       const packets=qaDelayed.splice(0);qaOld=null;
       for(const packet of packets)window.dispatchEvent(new MessageEvent('message',packet));
     }""")
-    new.get_by_role('button',name='Nächste Folie',exact=True).click()
-    expect(page.get_by_label('Folie auswählen',exact=True)).not_to_have_value(first)
+    new.get_by_role('button',name='Next slide',exact=True).click()
+    expect(page.get_by_label('Choose slide',exact=True)).not_to_have_value(first)
     new.close()

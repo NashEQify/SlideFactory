@@ -13,18 +13,18 @@ def test_font_size_entry_buttons_history_and_handoff(tmp_path,browser_factory,te
     path.write_text(source)
     page=browser_factory(path);_edit(page)
     target=page.locator('[data-sf-id="qa-text"]');target.click()
-    size=page.get_by_role('combobox',name='Schriftgröße',exact=True)
+    size=page.get_by_role('combobox',name='Font size',exact=True)
     # Point sizes are a preset dropdown with stepping buttons (no free entry).
     # CSSOM property edits normalize spacing; compare all authored declarations,
     # including priorities and ordering, rather than attribute whitespace.
     expect(size).to_be_visible();original=target.evaluate('n=>n.style.cssText');markup=target.inner_html()
     page.keyboard.press('Escape');size.select_option('24');assert target.evaluate(TEXT_SIZE)=='32px'
-    page.get_by_role('button',name='Schrift vergrößern',exact=True).click();expect(size).to_have_value('26')
-    page.get_by_role('button',name='Schrift verkleinern',exact=True).click();expect(size).to_have_value('24')
+    page.get_by_role('button',name='Increase font size',exact=True).click();expect(size).to_have_value('26')
+    page.get_by_role('button',name='Decrease font size',exact=True).click();expect(size).to_have_value('24')
     assert target.locator('em').inner_text()=='alpha' and target.inner_text()=='Fixture alpha beta', 'range sizing keeps content and emphasis'
-    page.get_by_role('button',name='Rückgängig',exact=True).click();assert target.evaluate(TEXT_SIZE)=='34.6667px'
-    page.get_by_role('button',name='Rückgängig',exact=True).click();assert target.evaluate(TEXT_SIZE)=='32px'
-    page.get_by_role('button',name='Rückgängig',exact=True).click();assert target.evaluate('n=>n.style.cssText')==original
+    page.get_by_role('button',name='Undo',exact=True).click();assert target.evaluate(TEXT_SIZE)=='34.6667px'
+    page.get_by_role('button',name='Undo',exact=True).click();assert target.evaluate(TEXT_SIZE)=='32px'
+    page.get_by_role('button',name='Undo',exact=True).click();assert target.evaluate('n=>n.style.cssText')==original
     target.click();page.keyboard.press('Escape');size.select_option('18');assert target.evaluate(TEXT_SIZE)=='24px'
     saved=_download(page,tmp_path/'font-saved.html');_cli('validate',saved)
     fresh=browser_factory(saved);assert fresh.locator('[data-sf-id="qa-text"]').evaluate(TEXT_SIZE)=='24px'

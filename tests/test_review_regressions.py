@@ -17,23 +17,23 @@ def test_native_keyboard_save_and_cancelled_gesture(tmp_path, browser_factory):
     box = _box(page)
     box.click()
     original = _frame(box)
-    save = page.get_by_role('button', name='HTML speichern', exact=True)
+    save = page.get_by_role('button', name='Save HTML', exact=True)
     save.focus()
     save.press('ArrowRight')
     assert _frame(box) == original, 'toolbar focus must own its arrows'
     save.press('Enter')
     with page.expect_download() as download:
-        page.get_by_role('button', name='Arbeitsstand mit Notizen', exact=True).press('Enter')
+        page.get_by_role('button', name='Working copy with notes', exact=True).press('Enter')
     download.value.save_as(tmp_path/'keyboard-saved.html')
     _cli('validate', tmp_path/'keyboard-saved.html')
     box.click()
-    _drag(page, page.get_by_label('Objekt verschieben', exact=True), 25, 12)
+    _drag(page, page.get_by_label('Move object', exact=True), 25, 12)
     committed = _frame(box)
     assert committed != original
-    page.get_by_role('button',name='Rückgängig',exact=True).click()
+    page.get_by_role('button',name='Undo',exact=True).click()
     assert _frame(box) == original
     box.click()
-    grip = page.get_by_label('Objekt verschieben',exact=True).bounding_box()
+    grip = page.get_by_label('Move object',exact=True).bounding_box()
     x,y=grip['x']+grip['width']/2,grip['y']+grip['height']/2
     page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+65,y+30)
     assert _frame(box)!=original
@@ -75,13 +75,13 @@ def test_multiline_text_reparsed_in_same_frame(tmp_path,browser_factory,template
 def test_crop_pointer_cancel_redo_and_notes_transaction_order(tmp_path,browser_factory):
     page=browser_factory(_ready(tmp_path))
     _edit(page)
-    page.get_by_role('button',name='Nächste Folie').click()
-    page.get_by_role('button',name='Nächste Folie').click()
+    page.get_by_role('button',name='Next slide').click()
+    page.get_by_role('button',name='Next slide').click()
     image=page.locator('#sf-deck [data-sf-id="outlook-image"]')
     original_frame=_frame(image);original_crop=image.get_attribute('data-sf-crop')
-    image.click();page.get_by_role('button',name='Bild zuschneiden',exact=True).click()
+    image.click();page.get_by_role('button',name='Crop image',exact=True).click()
     # Starting a crop shows its context row and refits the slide; wait until the grip stops moving.
-    handle=page.get_by_label('Ausschnitt unten rechts',exact=True);grip=None
+    handle=page.get_by_label('Crop bottom right',exact=True);grip=None
     for _ in range(40):
         page.wait_for_timeout(50);box=handle.bounding_box()
         if box==grip:break
@@ -93,25 +93,25 @@ def test_crop_pointer_cancel_redo_and_notes_transaction_order(tmp_path,browser_f
     assert _frame(image)==original_frame and image.get_attribute('data-sf-crop')==original_crop
     expect(page.locator('#sf-crop-source')).to_be_hidden()
     assert page.get_by_role('alert').is_hidden()
-    image.click();page.get_by_role('button',name='Bild zuschneiden',exact=True).click()
-    page.get_by_label('Bildausschnitt',exact=True).fill('1.7')
+    image.click();page.get_by_role('button',name='Crop image',exact=True).click()
+    page.get_by_label('Image crop',exact=True).fill('1.7')
     zoomed=image.get_attribute('data-sf-crop')
-    page.get_by_role('button',name='Referentennotizen',exact=True).click()
-    expect(page.get_by_role('button',name='Übernehmen',exact=True)).to_be_hidden()
-    note=page.get_by_label('Referentennotizen',exact=True)
+    page.get_by_role('button',name='Speaker notes',exact=True).click()
+    expect(page.get_by_role('button',name='Apply',exact=True)).to_be_hidden()
+    note=page.get_by_label('Speaker notes',exact=True)
     note.fill('Keep this separately committed note');note.blur()
-    page.get_by_role('button',name='Referentennotizen',exact=True).click()
-    image.click();page.get_by_role('button',name='Bild zuschneiden',exact=True).click()
-    page.get_by_label('Bildausschnitt',exact=True).fill('1.3')
-    page.get_by_role('button',name='Übernehmen',exact=True).click()
-    page.get_by_role('button',name='Rückgängig',exact=True).click()
+    page.get_by_role('button',name='Speaker notes',exact=True).click()
+    image.click();page.get_by_role('button',name='Crop image',exact=True).click()
+    page.get_by_label('Image crop',exact=True).fill('1.3')
+    page.get_by_role('button',name='Apply',exact=True).click()
+    page.get_by_role('button',name='Undo',exact=True).click()
     assert _meta(page)['notes']['outlook']=='Keep this separately committed note'
     assert image.get_attribute('data-sf-crop')==zoomed
-    image.click();page.get_by_role('button',name='Bild zuschneiden',exact=True).click()
-    page.get_by_label('Bildausschnitt',exact=True).fill('1.5')
+    image.click();page.get_by_role('button',name='Crop image',exact=True).click()
+    page.get_by_label('Image crop',exact=True).fill('1.5')
     page.locator('#sf-selection').focus();page.keyboard.press('Control+y')
     expect(page.locator('#sf-crop-source')).to_be_hidden()
-    expect(page.get_by_role('button',name='Übernehmen',exact=True)).to_be_hidden()
+    expect(page.get_by_role('button',name='Apply',exact=True)).to_be_hidden()
     assert _meta(page)['notes']['outlook']=='Keep this separately committed note'
     assert page.get_by_role('alert').is_hidden()
     saved=_download(page,tmp_path/'crop-order.html');_cli('validate',saved)
@@ -137,9 +137,9 @@ def test_import_keeps_original_slide_and_oriented_jpeg_handoff(tmp_path,browser_
         release();
       };
     }""")
-    page.get_by_label('Bilddatei auswählen',exact=True).set_input_files(file)
+    page.get_by_label('Choose image file',exact=True).set_input_files(file)
     page.wait_for_function('window.qaPendingImageDecodes.length===1')
-    page.get_by_role('button',name='Nächste Folie').click()
+    page.get_by_role('button',name='Next slide').click()
     expect(page.locator('#sf-deck [data-sf-slide="approach"]')).to_be_visible()
     page.evaluate('window.qaReleaseNextImageDecode()')
     imported=page.locator('#sf-deck [data-sf-slide="intro"] [data-sf-kind="image"]')
@@ -154,7 +154,7 @@ def test_import_keeps_original_slide_and_oriented_jpeg_handoff(tmp_path,browser_
     _assert_crop(oriented_state)
     # A dropped image also retains the local placement captured before decode,
     # even if navigation hides its original slide meanwhile.
-    page.get_by_role('button',name='Vorherige Folie').click()
+    page.get_by_role('button',name='Previous slide').click()
     png=tmp_path/'drop.png';Image.new('RGB',(320,160),'#eab46b').save(png)
     expected_drop=page.locator('#sf-deck [data-sf-slide="intro"]').evaluate("""(node,b64)=>{
       const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),transfer=new DataTransfer();
@@ -172,7 +172,7 @@ def test_import_keeps_original_slide_and_oriented_jpeg_handoff(tmp_path,browser_
       return {left:expected.style.left,top:expected.style.top};
     }""",base64.b64encode(png.read_bytes()).decode())
     page.wait_for_function('window.qaPendingImageDecodes.length===1')
-    page.get_by_role('button',name='Nächste Folie').click()
+    page.get_by_role('button',name='Next slide').click()
     expect(page.locator('#sf-deck [data-sf-slide="approach"]')).to_be_visible()
     page.evaluate('window.qaReleaseNextImageDecode()')
     expect(imported).to_have_count(2)
@@ -205,18 +205,18 @@ def test_rapid_text_followup_keeps_separate_undo_transactions(tmp_path,browser_f
     original_text=target.text_content();original_align=target.evaluate('n=>n.style.textAlign')
     target.dblclick();target.press('Control+A');page.keyboard.insert_text('A separately committed text edit')
     if followup=='alignment':
-        page.get_by_role('button',name='Zentriert',exact=True).click()
+        page.get_by_role('button',name='Center',exact=True).click()
     else:
-        page.get_by_role('button',name='Referentennotizen',exact=True).click()
-        note=page.get_by_label('Referentennotizen',exact=True);note.fill('An independent presenter note');note.blur()
+        page.get_by_role('button',name='Speaker notes',exact=True).click()
+        note=page.get_by_label('Speaker notes',exact=True);note.fill('An independent presenter note');note.blur()
     # Production text commit is debounced450ms. Bracket that producer timer;
     # waiting on visible text alone would observe the precommit preview.
     page.wait_for_timeout(650)
-    page.get_by_role('button',name='Rückgängig',exact=True).click()
+    page.get_by_role('button',name='Undo',exact=True).click()
     assert target.text_content()=='A separately committed text edit'
     if followup=='alignment':assert target.evaluate('n=>n.style.textAlign')==original_align
     else:assert _meta(page)['notes']['intro']==''
-    page.get_by_role('button',name='Rückgängig',exact=True).click()
+    page.get_by_role('button',name='Undo',exact=True).click()
     assert target.text_content()==original_text
     page.keyboard.press('Control+Shift+z')
     assert target.text_content()=='A separately committed text edit'
@@ -230,16 +230,16 @@ def test_rapid_text_followup_keeps_separate_undo_transactions(tmp_path,browser_f
 def test_already_open_notes_finalize_pending_text_before_metadata(tmp_path,browser_factory):
     source=tmp_path/'open-panel.html';source.write_text(_starter('consulting.html'))
     page=browser_factory(source);_edit(page)
-    page.get_by_role('button',name='Referentennotizen',exact=True).click()
+    page.get_by_role('button',name='Speaker notes',exact=True).click()
     target=page.locator('#sf-deck [data-sf-id="intro-subtitle"]');original=target.text_content()
     target.dblclick();target.press('Control+A');page.keyboard.insert_text('Preserve independently typed text')
-    note=page.get_by_label('Referentennotizen',exact=True)
+    note=page.get_by_label('Speaker notes',exact=True)
     note.fill('A note in the already open panel');note.blur()
     page.wait_for_timeout(650)
-    page.get_by_role('button',name='Rückgängig',exact=True).click()
+    page.get_by_role('button',name='Undo',exact=True).click()
     assert target.text_content()=='Preserve independently typed text'
     assert _meta(page)['notes']['intro']==''
-    page.get_by_role('button',name='Rückgängig',exact=True).click()
+    page.get_by_role('button',name='Undo',exact=True).click()
     assert target.text_content()==original
 
 
@@ -263,7 +263,7 @@ def test_malformed_authored_image_fails_before_browser_mutation(tmp_path,browser
     file=tmp_path/f'{defect}.html';file.write_text(broken)
     _cli('validate',file,success=False)
     page=browser_factory(file)
-    expect(page.get_by_role('alert')).to_contain_text('SlideFactory konnte diese Datei nicht öffnen')
-    expect(page.get_by_role('button',name='HTML speichern',exact=True)).to_be_disabled()
+    expect(page.get_by_role('alert')).to_contain_text('SlideFactory could not open this file')
+    expect(page.get_by_role('button',name='Save HTML',exact=True)).to_be_disabled()
     assert page.locator('#sf-editor').count()==0
     assert file.read_text()==broken

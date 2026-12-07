@@ -1,76 +1,76 @@
 # SlideFactory
 
-SlideFactory ist ein Skill für Coding-Agenten wie Claude Code und Codex.
-Der Agent baut aus deinen Inhalten eine Präsentation als eine Offline-HTML.
-Du öffnest sie im Browser, bearbeitest direkt, präsentierst und speicherst.
-Zur Weiterarbeit gibst du dem Agenten die neueste gespeicherte HTML.
+SlideFactory is a skill for coding agents such as Claude Code and Codex.
+The agent turns your content into a presentation in a single offline HTML file.
+You open it in your browser, edit it directly, present it and save it.
+To continue, you hand the agent the latest saved HTML.
 
 [![CI](https://github.com/NashEQify/SlideFactory/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/NashEQify/SlideFactory/actions/workflows/ci.yml)
 
-## Sofort ausprobieren
+## Try it now
 
-Öffne eine Startdatei aus deinem Klon direkt im Browser (GitHub zeigt nur den Quelltext):
+Open a starter file from your clone directly in your browser (GitHub only shows the source):
 
-- [Consulting](skills/slidefactory/assets/consulting.html): klare Flächen, serifenlose Schrift.
-- [Editorial](skills/slidefactory/assets/editorial.html): eigener Aufbau, Serifenschrift.
-- [Clean MBB](skills/slidefactory/assets/mbb.html): dunkler Beratungslook mit Aussagetiteln.
-- Ohne Beispielinhalt: [Consulting leer](skills/slidefactory/assets/consulting-blank.html), [Editorial leer](skills/slidefactory/assets/editorial-blank.html), [Clean MBB leer](skills/slidefactory/assets/mbb-blank.html).
+- [Consulting](skills/slidefactory/assets/consulting.html): clean surfaces, sans-serif type.
+- [Editorial](skills/slidefactory/assets/editorial.html): its own layout, serif type.
+- [Clean MBB](skills/slidefactory/assets/mbb.html): dark consulting look with action titles.
+- Without sample content: [Consulting blank](skills/slidefactory/assets/consulting-blank.html), [Editorial blank](skills/slidefactory/assets/editorial-blank.html), [Clean MBB blank](skills/slidefactory/assets/mbb-blank.html).
 
-Was der eingebettete Editor (Version 1.9.6) kann:
+What the embedded editor (version 2.0.0, English interface) can do:
 
-- Text direkt bearbeiten, Objekte verschieben und in der Größe ändern.
-- Bilder einfügen, ersetzen und zuschneiden; Formen, Textfelder und Folien einfügen.
-- Schriftart, Schriftgröße, Farben, Textmarker und Format übertragen.
-- Folien sortieren, ausblenden, löschen; Folienlinks mit Rücksprung (Taste B), etwa zu Backup-Folien.
-- Deep Dives: Doppelklick auf markierte Fläche oder ein Folienlink öffnet die Detailfolie als Overlay; B schließt es.
-- Kommentare und Post-its pro Folie als Hinweise für den Agenten.
-- Referentennotizen direkt unter der Folie.
-- Vollbild (F, behält den Bearbeitungsmodus) und Referentenansicht mit Notizen, nächster Folie und Zeitplan; im Vollbild füllt der
-  Hintergrund der aktuellen Folie den Rand, auch auf Bildschirmen, die nicht 16:9 sind.
-- Drucken/PDF: Folien, Folien mit Notizen oder nur Notizen.
-- Farbschemata dunkel/hell, unabhängig vom Layout.
-- Rückgängig/Wiederholen für alle Änderungen.
-- `HTML speichern` → *Arbeitsstand mit Notizen*: die Datei für die Weiterarbeit.
-- `HTML speichern` → *Weitergabe ohne Notizen*: Kopie ohne Notizen, Kommentare und Post-its.
-- Läuft offline, ohne Server und ohne App.
-- Jede Startdatei beginnt mit Übersichtsfolien zu Schriftgrößen, Farben und Komponenten.
+- Edit text in place; move and resize objects.
+- Insert, replace and crop images; insert shapes, text boxes and slides.
+- Set font, font size, colors and highlighting, and copy formatting.
+- Reorder, hide and delete slides; slide links with a way back (B key), for example to backup slides.
+- Deep dives: double-clicking a marked area or following a slide link opens the detail slide as an overlay; B closes it.
+- Comments and post-its per slide as guidance for the agent.
+- Speaker notes right below the slide.
+- Fullscreen (F, keeps edit mode) and a presenter view with notes, next slide and schedule; in fullscreen the
+  current slide's background fills the margins, even on screens that are not 16:9.
+- Print/PDF: slides, slides with notes, or notes only.
+- Dark and light color schemes, independent of the layout.
+- Undo/Redo for every change.
+- `Save HTML` → *Working copy with notes*: the file to keep working from.
+- `Save HTML` → *Shared copy without notes*: a copy without speaker notes, comments and post-its.
+- Runs offline, without a server or an app.
+- Every starter file opens with overview slides on type sizes, colors and components.
 
-## Als Skill einrichten
+## Set it up as a skill
 
-Im Wurzelordner deines Klons, für Claude Code:
+In the root folder of your clone, for Claude Code:
 
 ```bash
 mkdir -p ~/.claude/skills && ln -s "$PWD/skills/slidefactory" ~/.claude/skills/slidefactory
 ```
 
-Für Codex und andere Agenten, die `~/.agents/skills` lesen:
+For Codex and other agents that read `~/.agents/skills`:
 
 ```bash
 mkdir -p ~/.agents/skills && ln -s "$PWD/skills/slidefactory" ~/.agents/skills/slidefactory
 ```
 
-Aufruf im Chat: `/slidefactory` (Claude Code) bzw. `$slidefactory` (Codex). Beispiel:
+Invoke it in the chat with `/slidefactory` (Claude Code) or `$slidefactory` (Codex). For example:
 
-> /slidefactory Nutze `<repo>/skills/slidefactory/assets/consulting.html` als Vorlage.
-> Erstelle hier `presentation.html` für [Ziel, Publikum, Inhalte].
+> /slidefactory Use `<repo>/skills/slidefactory/assets/consulting.html` as the template.
+> Create `presentation.html` here for [goal, audience, content].
 
-Das Design wählst du über den Dateipfad der Startdatei; `<repo>` ist dein Klon.
+You choose the design through the path of the starter file; `<repo>` is your clone.
 
-Das kannst du vom Agenten verlangen:
+What you can ask the agent to do:
 
-- Ein neues Deck aus einem Design erstellen.
-- Ein bestehendes Deck später ändern: Nenne die neueste gespeicherte HTML.
-  Kennungen und deine direkten Änderungen bleiben erhalten.
-- Den Editor in einem älteren Deck aktualisieren.
-- Farben wechseln, ohne das Layout zu ändern.
-- Eigene Diagramme und Folienaufbauten ergänzen.
+- Create a new deck from a design.
+- Change an existing deck later: name the latest saved HTML.
+  Identifiers and your direct edits are preserved.
+- Update the editor in an older deck.
+- Switch colors without changing the layout.
+- Add your own diagrams and slide layouts.
 
-Der Agent erledigt das nach den Anweisungen im [Skill](skills/slidefactory/SKILL.md).
-Du musst selbst keine Python- oder Shell-Befehle ausführen.
+The agent follows the instructions in the [skill](skills/slidefactory/SKILL.md).
+You don't need to run any Python or shell commands yourself.
 
-## Das Paket weiterentwickeln
+## Developing the package
 
-`src/editor/` ist der Editor, `src/designs/` hält Designs und Farbrollen, `src/templates/` Layoutbeispiele.
+`src/editor/` is the editor, `src/designs/` holds the designs and color roles, and `src/templates/` the layout examples.
 
 ```bash
 npm ci
@@ -80,16 +80,16 @@ python3 -m playwright install chromium
 python3 -m pytest -q -n auto
 ```
 
-Die [CI](.github/workflows/ci.yml) prüft, dass die Startdateien dem Build aus `src/` entsprechen, und führt alle Tests aus.
-`SF_BROWSER=firefox` oder `SF_BROWSER=webkit` wählt einen anderen Testbrowser.
+[CI](.github/workflows/ci.yml) checks that the starter files match a build from `src/` and runs all tests.
+`SF_BROWSER=firefox` or `SF_BROWSER=webkit` selects a different test browser.
 
-Echte Präsentationen, Bilder und Screenshots gehören nicht in dieses Repository.
-Bei Änderungen in `src/`: `npm run format` und `npm run build` ausführen und die
-erzeugten Dateien unter `skills/slidefactory/assets/` mit committen.
+Real presentations, images and screenshots do not belong in this repository.
+After changes in `src/`, run `npm run format` and `npm run build` and commit the
+generated files under `skills/slidefactory/assets/` as well.
 
-## Lizenz
+## License
 
-[Apache-2.0](LICENSE), Copyright git@griessing.com, siehe [NOTICE](NOTICE). Jede Präsentation trägt
-den Hinweis mit: als Kopf im Editor-Code und in den Editor-Styles, als `generator`- und `copyright`-Angabe im Kopf
-der Datei und als Link auf dieses Repository im Schriftzug „SlideFactory“ der Werkzeugleiste. Bei Weitergabe
-müssen diese Hinweise erhalten bleiben (Apache-2.0, Abschnitt 4).
+[Apache-2.0](LICENSE), copyright git@griessing.com, see [NOTICE](NOTICE). Every presentation carries
+the notice: as a header in the editor code and the editor styles, as `generator` and `copyright` entries in the head
+of the file, and as a link to this repository on the "SlideFactory" wordmark in the toolbar. These notices must be
+preserved when you redistribute the files (Apache-2.0, section 4).

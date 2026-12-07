@@ -22,27 +22,27 @@ def test_metadata_typing_avoids_deck_clones_and_preserves_mixed_history(tmp_path
     path = _ready(tmp_path)
     page = browser_factory(path); _edit(page)
     first, second, *_ = _slide_ids(page)
-    page.get_by_role('button', name='Kommentare', exact=True).click()
-    field = page.get_by_label('Bearbeitungskommentar', exact=True)
+    page.get_by_role('button', name='Comments', exact=True).click()
+    field = page.get_by_label('Editing comment', exact=True)
     initial = field.input_value()
     _count_clones(page)
     field.press_sequentially(' direct contribution', delay=10)
     # An initial metadata checkpoint is allowed; each key must not clone the deck.
     assert page.evaluate('qaDeckClones') <= 1
-    page.get_by_role('button', name='Nächste Folie', exact=True).click()
+    page.get_by_role('button', name='Next slide', exact=True).click()
     expect(field).to_have_value('')
     field.fill('Second-slide contribution')
-    page.get_by_role('button', name='Schließen', exact=True).click()
-    page.get_by_label('Folie auswählen', exact=True).select_option(first)
+    page.get_by_role('button', name='Close', exact=True).click()
+    page.get_by_label('Choose slide', exact=True).select_option(first)
     text = page.locator('[data-sf-id="qa-text"]')
     text.dblclick(); text.fill('Authored text between metadata edits'); text.press('Escape')
-    page.get_by_role('button', name='Kommentare', exact=True).click()
+    page.get_by_role('button', name='Comments', exact=True).click()
     field.fill('Final first-slide contribution')
-    page.get_by_role('button', name='Schließen', exact=True).click()
-    page.get_by_role('button', name='Rückgängig', exact=True).click()
+    page.get_by_role('button', name='Close', exact=True).click()
+    page.get_by_role('button', name='Undo', exact=True).click()
     assert _meta(page)['guidance'][first]['text'] == initial + ' direct contribution'
     expect(text).to_have_text('Authored text between metadata edits')
-    page.get_by_role('button', name='Rückgängig', exact=True).click()
+    page.get_by_role('button', name='Undo', exact=True).click()
     expect(text).to_have_text('Fixture alpha beta')
     assert _meta(page)['guidance'][second]['text'] == 'Second-slide contribution'
     page.keyboard.press('Control+Shift+z')
@@ -64,7 +64,7 @@ def test_authored_text_typing_avoids_deck_copies_and_keeps_local_undo(tmp_path, 
     text.press_sequentially(' added locally', delay=10)
     assert page.evaluate('qaDeckClones') == 0
     text.press('Escape')
-    page.get_by_role('button', name='Rückgängig', exact=True).click()
+    page.get_by_role('button', name='Undo', exact=True).click()
     expect(text).to_have_text('Fixture alpha beta')
     page.keyboard.press('Control+Shift+z')
     expect(text).to_have_text('Fixture alpha beta added locally')
@@ -79,56 +79,56 @@ def test_presenter_arrows_guard_native_select_and_visible_close(tmp_path, browse
     with page.expect_popup() as opened:
         _presenter_action(page)
     popup = opened.value
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[0])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[0])
     popup.locator('body').click(position={'x':5,'y':5}); popup.keyboard.press('ArrowRight')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[1])
-    expect(page.get_by_label('Folie auswählen', exact=True)).to_have_value(ids[1])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[1])
+    expect(page.get_by_label('Choose slide', exact=True)).to_have_value(ids[1])
     popup.keyboard.press('ArrowLeft')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[0])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[0])
     popup.keyboard.press('PageDown')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[1])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[1])
     popup.keyboard.press('ArrowDown')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[2])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[2])
     popup.keyboard.press('ArrowUp')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[1])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[1])
     popup.keyboard.press('PageUp')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[0])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[0])
     popup.keyboard.press('ArrowRight')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[1])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[1])
     popup.keyboard.press('Control+ArrowRight')
-    expect(popup.get_by_label('Folie', exact=True)).to_have_value(ids[1])
+    expect(popup.get_by_label('Slide', exact=True)).to_have_value(ids[1])
     expect(popup.get_by_role('textbox').and_(popup.locator(':not(#end-time)'))).to_have_count(0)  # only the meeting-end time input
-    select = popup.get_by_label('Folie', exact=True)
+    select = popup.get_by_label('Slide', exact=True)
     select.focus(); select.press('ArrowDown')
     expect(select).to_have_value(ids[2])
     select.select_option(ids[1])
     assert not page.evaluate("qaOpenArguments[0][2] || ''"), 'Presenter must use ordinary browser chrome'
-    close = popup.get_by_role('button', name='Referentenansicht schließen', exact=True)
+    close = popup.get_by_role('button', name='Close presenter view', exact=True)
     expect(close).to_be_visible()
     with popup.expect_event('close'):
         _click_closing(close)
     assert not page.is_closed()
     with page.expect_popup() as reopened:
         _presenter_action(page)
-    expect(reopened.value.get_by_label('Folie', exact=True)).to_have_value(ids[1])
+    expect(reopened.value.get_by_label('Slide', exact=True)).to_have_value(ids[1])
 
 
 def test_metadata_draft_reuses_deck_but_keeps_later_authored_edits(tmp_path, browser_factory):
     page = browser_factory(_ready(tmp_path)); _edit(page)
     first = _slide_ids(page)[0]
-    page.get_by_role('button', name='Kommentare', exact=True).click()
-    field = page.get_by_label('Bearbeitungskommentar', exact=True)
+    page.get_by_role('button', name='Comments', exact=True).click()
+    field = page.get_by_label('Editing comment', exact=True)
     field.fill('Warm draft')
     page.wait_for_function("Object.values(localStorage).some(value => value.includes('Warm draft'))")
     _count_clones(page)
     # Each pause is longer than draft flush, so debouncing alone cannot pass.
     field.press_sequentially('XYZ', delay=300)
     assert page.evaluate('qaDeckClones') == 0
-    page.get_by_role('button', name='Schließen', exact=True).click()
+    page.get_by_role('button', name='Close', exact=True).click()
     text = page.locator('[data-sf-id="qa-text"]')
     text.dblclick(); text.fill('Later authored edit must survive cached draft'); text.press('Escape')
-    page.get_by_role('button', name='Referentennotizen', exact=True).click()
-    page.get_by_role('textbox', name='Referentennotizen', exact=True).fill('Fresh metadata with later DOM')
+    page.get_by_role('button', name='Speaker notes', exact=True).click()
+    page.get_by_role('textbox', name='Speaker notes', exact=True).fill('Fresh metadata with later DOM')
     page.reload()
     expect(page.locator('[data-sf-id="qa-text"]')).to_have_text('Later authored edit must survive cached draft')
     assert _meta(page)['notes'][first] == 'Fresh metadata with later DOM'
@@ -139,10 +139,10 @@ def test_queued_metadata_draft_does_not_capture_later_cancelled_gesture(tmp_path
     page = browser_factory(_ready(tmp_path)); _edit(page)
     box = page.locator('[data-sf-id="qa-box"]')
     original_left = box.evaluate('node => node.style.left')
-    page.get_by_role('button', name='Referentennotizen', exact=True).click()
-    page.get_by_role('textbox', name='Referentennotizen', exact=True).fill('Queued metadata checkpoint')
+    page.get_by_role('button', name='Speaker notes', exact=True).click()
+    page.get_by_role('textbox', name='Speaker notes', exact=True).fill('Queued metadata checkpoint')
     box.click()
-    grip = page.get_by_label('Objekt verschieben', exact=True).bounding_box()
+    grip = page.get_by_label('Move object', exact=True).bounding_box()
     x, y = grip['x'] + grip['width']/2, grip['y'] + grip['height']/2
     page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x + 30, y + 15)
     assert box.evaluate('node => node.style.left') != original_left
@@ -165,10 +165,10 @@ def test_presenter_close_remains_available_after_owner_disconnect(tmp_path, brow
     with page.expect_popup() as opened:
         _presenter_action(page)
     popup = opened.value
-    expect(popup.locator('#connection')).to_have_text('Mit Präsentation verbunden.')
+    expect(popup.locator('#connection')).to_have_text('Connected to the presentation.')
     page.close()
-    expect(popup.locator('#connection')).to_contain_text('beendet')
-    close = popup.get_by_role('button', name='Referentenansicht schließen', exact=True)
+    expect(popup.locator('#connection')).to_contain_text('ended')
+    close = popup.get_by_role('button', name='Close presenter view', exact=True)
     expect(close).to_be_enabled()
     with popup.expect_event('close'):
         _click_closing(close)
@@ -178,13 +178,13 @@ def test_presenter_close_remains_available_after_owner_disconnect(tmp_path, brow
 def test_metadata_literal_asset_markup_survives_draft(tmp_path, browser_factory, kind):
     page = browser_factory(_ready(tmp_path)); _edit(page)
     first = _slide_ids(page)[0]
-    literal = 'Die Beschreibung darf data-sf-journal-asset="missing" und {"asset":"missing"} enthalten.'
-    name = 'Referentennotizen' if kind == 'notes' else 'Kommentare'
-    field = 'Referentennotizen' if kind == 'notes' else 'Bearbeitungskommentar'
+    literal = 'The description may contain data-sf-journal-asset="missing" and {"asset":"missing"}.'
+    name = 'Speaker notes' if kind == 'notes' else 'Comments'
+    field = 'Speaker notes' if kind == 'notes' else 'Editing comment'
     page.get_by_role('button', name=name, exact=True).click()
     page.get_by_role('textbox', name=field, exact=True).fill(literal)
     page.get_by_role('button', name=name, exact=True).click()
-    page.wait_for_function("Object.values(localStorage).some(value => value.includes('Die Beschreibung darf'))", timeout=5000)
+    page.wait_for_function("Object.values(localStorage).some(value => value.includes('The description may contain'))", timeout=5000)
     page.reload()
     value = _meta(page)[kind][first]
     assert (value if kind == 'notes' else value['text']) == literal
@@ -203,7 +203,7 @@ def test_opaque_text_image_markup_survives_local_undo_and_draft(tmp_path, browse
     page = browser_factory(path); _edit(page)
     target = page.locator('[data-sf-id="qa-text"]'); original = target.inner_html()
     target.dblclick(); target.fill('Replacement text'); target.press('Escape')
-    page.get_by_role('button', name='Rückgängig', exact=True).click()
+    page.get_by_role('button', name='Undo', exact=True).click()
     assert target.inner_html() == original
     page.reload()
     assert page.locator('[data-sf-id="qa-text"]').inner_html() == original

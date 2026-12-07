@@ -48,7 +48,7 @@ def link(identity, target, text="Backup"):
 
 
 def test_inspect_lists_links_and_validate_accepts_valid_targets(tmp_path):
-    path = deck_with(tmp_path, [slide("main", link("link-a", "backup") + '<a href="#main">self</a>'), slide("backup", link("link-b", "main", "Zurück"))])
+    path = deck_with(tmp_path, [slide("main", link("link-a", "backup") + '<a href="#main">self</a>'), slide("backup", link("link-b", "main", "Back"))])
     result = cli("validate", path)
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["valid"] is True

@@ -52,7 +52,7 @@ function createObjects(doc, hooks) {
     return element;
   }
   function insertText() {
-    const element = insert('Textfeld einfügen', () => {
+    const element = insert('Insert text box', () => {
       const text = frame('text', { x: 520, y: 350, w: 560, h: 160 });
       Object.assign(text.style, {
         // A design names its text font in --sf-font-text; without it new text stays Arial.
@@ -78,7 +78,7 @@ function createObjects(doc, hooks) {
   }
   function insertShape(type) {
     if (!shapes.has(type)) return;
-    return insert('Form einfügen', () => {
+    return insert('Insert shape', () => {
       const element = frame('box', { x: 620, y: 340, w: 360, h: type === 'line' ? 80 : 220 });
       element.dataset.sfShape = type;
       Object.assign(element.style, {
@@ -143,11 +143,11 @@ function createObjects(doc, hooks) {
   function linkLabel(id) {
     const position = doc.slideIndex(id),
       title = doc.inventory()[position]?.title || '';
-    return `→ ${title && title !== 'Folie' ? title.slice(0, 48) : `Folie ${position + 1}`}`;
+    return `→ ${title && title !== 'Slide' ? title.slice(0, 48) : `Slide ${position + 1}`}`;
   }
   function insertLink(targetId) {
     if (!doc.slide(targetId)) return;
-    return insert('Folienlink einfügen', () => {
+    return insert('Insert slide link', () => {
       const link = document.createElement('a');
       link.dataset.sfId = `link-${doc.freshId()}`;
       link.dataset.sfKind = 'text';
@@ -177,7 +177,7 @@ function createObjects(doc, hooks) {
       element.textContent === linkLabel(previous) &&
       !element.querySelector('*');
     return doc.run(
-      'Linkziel ändern',
+      'Change link target',
       [
         {
           kind: relabel ? 'subtree' : 'attrs',
@@ -207,7 +207,7 @@ function createObjects(doc, hooks) {
   }
   function insertPostit() {
     if (doc.meta.postitsVisible === false) setPostitsVisible(true);
-    return insert('Post-it einfügen', () => {
+    return insert('Insert Post-it', () => {
       const note = frame('box', { x: 1070, y: 160, w: 300, h: 230 });
       note.dataset.sfPostit = '';
       Object.assign(note.style, {
@@ -248,7 +248,7 @@ function createObjects(doc, hooks) {
     const parent = element.parentElement.closest('[data-sf-id],[data-sf-slide]');
     if (!parent) return false;
     const changed = doc.run(
-      'Objekt löschen',
+      'Delete object',
       [
         {
           kind: 'placement',
@@ -262,7 +262,7 @@ function createObjects(doc, hooks) {
     );
     if (changed) {
       hooks.interaction.select(null);
-      hooks.message('Objekt gelöscht. Rückgängig stellt es wieder her.');
+      hooks.message('Object deleted. Undo restores it.');
     }
     return changed;
   }
@@ -291,7 +291,7 @@ function createObjects(doc, hooks) {
       colorSession = {
         id: element.dataset.sfId,
         kind,
-        token: doc.begin(kind === 'fill' ? 'Füllfarbe ändern' : 'Kantenfarbe ändern', [
+        token: doc.begin(kind === 'fill' ? 'Change fill color' : 'Change border color', [
           { kind: 'style', id: element.dataset.sfId, properties },
         ]),
       };
@@ -313,7 +313,7 @@ function createObjects(doc, hooks) {
   function setPostitsVisible(value) {
     hooks.beforeEdit();
     doc.run(
-      value ? 'Post-its anzeigen' : 'Post-its verbergen',
+      value ? 'Show Post-its' : 'Hide Post-its',
       [{ kind: 'meta', path: ['postitsVisible'] }],
       () => {
         doc.meta.postitsVisible = !!value;
@@ -341,8 +341,8 @@ function createObjects(doc, hooks) {
         button.dataset.sfTransient = '';
         button.dataset.sfPostitDelete = '';
         button.className = 'sf-postit-delete';
-        button.setAttribute('aria-label', 'Post-it löschen');
-        button.title = 'Post-it löschen';
+        button.setAttribute('aria-label', 'Delete Post-it');
+        button.title = 'Delete Post-it';
         button.textContent = '×';
         note.append(button);
       }

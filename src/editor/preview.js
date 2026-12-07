@@ -264,7 +264,7 @@ function createPreviews(doc) {
     return task;
   }
   async function prepareSlide(slide) {
-    if (disposed || !slide?.isConnected) throw Error('Die Druckfolie ist nicht mehr verfügbar.');
+    if (disposed || !slide?.isConnected) throw Error('The print slide is no longer available.');
     const restore = expose(slide);
     let timeout,
       stage = 'Layout';
@@ -276,7 +276,7 @@ function createPreviews(doc) {
         elementId: slide.querySelector('[data-sf-id]')?.dataset.sfId || slide.dataset.sfSlide,
         phase: 'preview',
         waitUntil(promise) {
-          if (!registering) throw Error('waitUntil muss während sf:layout registriert werden.');
+          if (!registering) throw Error('waitUntil must be registered during sf:layout.');
           promises.push(Promise.resolve(promise));
         },
       };
@@ -285,11 +285,11 @@ function createPreviews(doc) {
       // Readiness is resource/layout completion, not a paint in a foreground tab.
       const ready = async () => {
         await Promise.all(promises);
-        stage = 'Schriften';
+        stage = 'Fonts';
         await document.fonts?.ready;
         if ([...document.fonts].some((font) => font.status === 'error'))
-          throw Error('Eine Schrift konnte nicht geladen werden.');
-        stage = 'Bilder';
+          throw Error('A font could not be loaded.');
+        stage = 'Images';
         await Promise.all([...slide.querySelectorAll('img')].map((img) => img.decode()));
         slide.getBoundingClientRect();
       };
@@ -297,12 +297,12 @@ function createPreviews(doc) {
         ready(),
         new Promise((_, reject) => {
           timeout = setTimeout(
-            () => reject(Error('Druckvorbereitung nach 10 Sekunden abgebrochen.')),
+            () => reject(Error('Print preparation canceled after 10 seconds.')),
             10000,
           );
         }),
       ]);
-      if (disposed || !slide.isConnected) throw Error('Die Druckfolie wurde entfernt.');
+      if (disposed || !slide.isConnected) throw Error('The print slide was removed.');
       resources = [...document.querySelectorAll('style')]
         .filter(
           (node) =>
@@ -322,7 +322,7 @@ function createPreviews(doc) {
       return source(slide, true);
     } catch (error) {
       throw Error(
-        `${stage} der ${doc.isDeepDive(slide) ? `Deep Dive · ${doc.deepDiveName(slide)}` : `Folie ${doc.slideNumber(slide)}`}: ${error.message}`,
+        `${stage} for ${doc.isDeepDive(slide) ? `Deep Dive · ${doc.deepDiveName(slide)}` : `Slide ${doc.slideNumber(slide)}`}: ${error.message}`,
       );
     } finally {
       clearTimeout(timeout);
@@ -330,7 +330,7 @@ function createPreviews(doc) {
     }
   }
   function frame(slide, title) {
-    if (disposed) throw Error('Die Vorschauen wurden beendet.');
+    if (disposed) throw Error('The previews were closed.');
     const iframe = document.createElement('iframe');
     iframe.title = title;
     iframe.className = 'sf-preview-frame';

@@ -21,20 +21,20 @@ function authoredOffsets(element) {
   const finitePixel = (value) => {
     if (!value || value === 'auto' || value === 'none') return 0;
     if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:px)?$/.test(value) || !Number.isFinite(parseFloat(value)))
-      throw Error('Dieser Layoutversatz benötigt endliche Pixelwerte.');
+      throw Error('This layout offset needs finite pixel values.');
     return parseFloat(value);
   };
   const mode = element.dataset.sfLayout;
   if (mode === 'flow') {
     const translate = getComputedStyle(element).translate;
     const parts = translate === 'none' ? [] : translate.trim().split(/\s+/);
-    if (parts.length > 2) throw Error('Dreidimensionaler Layoutversatz wird nicht unterstützt.');
+    if (parts.length > 2) throw Error('Three-dimensional layout offsets are not supported.');
     return { x: finitePixel(parts[0]), y: finitePixel(parts[1]) };
   }
   if (mode === 'inline') {
     const style = getComputedStyle(element);
     if (!['static', 'relative'].includes(style.position))
-      throw Error('Inline-Bewegung benötigt normale oder relative Position.');
+      throw Error('Inline movement needs normal or relative positioning.');
     return {
       x: finitePixel(element.style.left || style.left),
       y: finitePixel(element.style.top || style.top),
@@ -131,22 +131,22 @@ function createInteraction(doc, hooks) {
   overlay.dataset.sfTransient = '';
   overlay.hidden = true;
   overlay.tabIndex = 0;
-  overlay.setAttribute('aria-label', 'Ausgewähltes Objekt');
+  overlay.setAttribute('aria-label', 'Selected object');
   document.body.append(overlay);
   const directions = [
-    ['nw', 'oben links'],
-    ['n', 'oben'],
-    ['ne', 'oben rechts'],
-    ['e', 'rechts'],
-    ['se', 'unten rechts'],
-    ['s', 'unten'],
-    ['sw', 'unten'],
-    ['w', 'links'],
+    ['nw', 'top left'],
+    ['n', 'top'],
+    ['ne', 'top right'],
+    ['e', 'right'],
+    ['se', 'bottom right'],
+    ['s', 'bottom'],
+    ['sw', 'bottom left'],
+    ['w', 'left'],
   ];
   const mover = document.createElement('button');
   mover.className = 'sf-move-grip';
   mover.type = 'button';
-  mover.setAttribute('aria-label', 'Objekt verschieben');
+  mover.setAttribute('aria-label', 'Move object');
   mover.textContent = '↕';
   overlay.append(mover);
   const grips = directions.map(([direction, name]) => {
@@ -154,7 +154,7 @@ function createInteraction(doc, hooks) {
     button.type = 'button';
     button.className = `sf-grip sf-${direction}`;
     button.dataset.direction = direction;
-    button.setAttribute('aria-label', `Größe ändern ${name}`);
+    button.setAttribute('aria-label', `Resize ${name}`);
     overlay.append(button);
     return button;
   });
@@ -185,20 +185,17 @@ function createInteraction(doc, hooks) {
       width: `${Math.max(...rects.map((r) => r.right)) - left}px`,
       height: `${Math.max(...rects.map((r) => r.bottom)) - top}px`,
     });
-    const label = group.length ? `${group.length} Objekte verschieben` : 'Objekt verschieben';
+    const label = group.length ? `Move ${group.length} objects` : 'Move object';
     overlay.setAttribute(
       'aria-label',
-      group.length ? `${group.length} Objekte ausgewählt` : 'Ausgewähltes Objekt',
+      group.length ? `${group.length} objects selected` : 'Selected object',
     );
     mover.setAttribute('aria-label', label);
     mover.textContent = group.length ? `↕ ${group.length}` : '↕';
     overlay.dataset.crop = String(crop);
     overlay.dataset.postit = String(note);
     grips.forEach((grip, i) => {
-      grip.setAttribute(
-        'aria-label',
-        `${crop ? 'Ausschnitt' : 'Größe ändern'} ${directions[i][1]}`,
-      );
+      grip.setAttribute('aria-label', `${crop ? 'Crop' : 'Resize'} ${directions[i][1]}`);
       grip.hidden = !!group.length || (note && directions[i][0] === 'ne');
     });
     mover.hidden = crop || note;
@@ -291,7 +288,7 @@ function createInteraction(doc, hooks) {
     try {
       const frames = groupOffsets();
       doc.run(
-        'Objekte verschieben',
+        'Move objects',
         group.flatMap((node) => geometryScopes(node)),
         () => moveGroup(frames, dx * scale, dy * scale),
       );
@@ -307,7 +304,7 @@ function createInteraction(doc, hooks) {
     try {
       const frames = groupOffsets(),
         token = doc.begin(
-          'Objekte verschieben',
+          'Move objects',
           group.flatMap((node) => geometryScopes(node)),
           { mode: 'preview' },
         );
@@ -446,7 +443,7 @@ function createInteraction(doc, hooks) {
       refreshTextBaseline(element);
     }
     if (!textBaseline) return;
-    textToken = doc.begin('Text bearbeiten', [{ kind: 'subtree', id: element.dataset.sfId }], {
+    textToken = doc.begin('Edit text', [{ kind: 'subtree', id: element.dataset.sfId }], {
       before: textBaseline,
     });
   }
@@ -477,11 +474,9 @@ function createInteraction(doc, hooks) {
         element: selected,
         token: crop
           ? null
-          : doc.begin(
-              direction ? 'Größe ändern' : 'Objekt verschieben',
-              geometryScopes(selected, !!direction),
-              { mode: 'preview' },
-            ),
+          : doc.begin(direction ? 'Resize' : 'Move object', geometryScopes(selected, !!direction), {
+              mode: 'preview',
+            }),
         geometry: frameGeometry(selected),
         offsets: authoredOffsets(selected),
         x: event.clientX,
@@ -540,15 +535,11 @@ function createInteraction(doc, hooks) {
       if (direction.includes('w')) next.x = initial.x + initial.w - next.w;
       if (direction.includes('n')) next.y = initial.y + initial.h - next.h;
     }
-    doc.run(
-      direction ? 'Größe ändern' : 'Objekt verschieben',
-      geometryScopes(selected, !!direction),
-      () => {
-        if (direction) resizeFrame(selected, next, initial, offsets);
-        else moveFrame(selected, offsets, dx, dy);
-        hooks.images?.render(selected);
-      },
-    );
+    doc.run(direction ? 'Resize' : 'Move object', geometryScopes(selected, !!direction), () => {
+      if (direction) resizeFrame(selected, next, initial, offsets);
+      else moveFrame(selected, offsets, dx, dy);
+      hooks.images?.render(selected);
+    });
     update();
   });
   overlay.addEventListener('pointerdown', (event) =>
@@ -970,7 +961,7 @@ function createInteraction(doc, hooks) {
       if (hooks.images?.active) hooks.images.nudge(dx * step, dy * step);
       else {
         hooks.beforeEdit?.();
-        doc.run('Objekt verschieben', geometryScopes(selected), () =>
+        doc.run('Move object', geometryScopes(selected), () =>
           moveFrame(selected, authoredOffsets(selected), dx * step, dy * step),
         );
         refreshTextBaseline();

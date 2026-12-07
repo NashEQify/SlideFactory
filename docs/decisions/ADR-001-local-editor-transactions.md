@@ -55,10 +55,10 @@ flowchart LR
   Human[Text / Hinweis / Maus / Bild] --> Local[Lokale Bearbeitung]
   Local --> Change[Änderung mit Umkehrung]
   Change --> HTML[HTML und Metadaten]
-  Change --> Undo[Rückgängig / Wiederholen]
+  Change --> Undo[Undo / Redo]
   Change --> Draft[Browserentwurf: geänderte Bereiche]
   HTML --> View[Betroffene Vorschauen]
-  HTML --> File[HTML speichern: vollständige Datei]
+  HTML --> File[Save HTML: vollständige Datei]
   File --> Agent[Agent: gezielte Weiterentwicklung]
   Agent --> HTML
   Clock[Referentenuhr] --> Time[Zeitanzeige]

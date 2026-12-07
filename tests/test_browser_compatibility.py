@@ -37,18 +37,18 @@ def test_empty_template_offline_file_handoff_and_presenter(tmp_path, browser_fac
     faces = path.read_text().count('@font-face')
     assert faces == (5 if template == 'mbb-blank.html' else 0)
     _edit(page)
-    page.get_by_label('Farbschema', exact=True).select_option(LOOK[template])
-    page.get_by_role('button', name='Kommentare', exact=True).click()
-    page.get_by_label('Bearbeitungskommentar', exact=True).fill('Offline file contribution')
+    page.get_by_label('Color scheme', exact=True).select_option(LOOK[template])
+    page.get_by_role('button', name='Comments', exact=True).click()
+    page.get_by_label('Editing comment', exact=True).fill('Offline file contribution')
     saved = _download(page, tmp_path / 'complete-handoff.html')
     _cli('validate', saved)
     with page.expect_popup() as opened:
         _presenter_action(page)
     popup = opened.value
-    expect(popup.locator('#connection')).to_have_text('Mit Präsentation verbunden.')
+    expect(popup.locator('#connection')).to_have_text('Connected to the presentation.')
     try:
         with popup.expect_event('close'):
-            popup.get_by_role('button', name='Referentenansicht schließen', exact=True).click()
+            popup.get_by_role('button', name='Close presenter view', exact=True).click()
     except PlaywrightError as error:
         # Firefox may acknowledge window.close before its click protocol reply.
         assert 'closed' in str(error) and popup.is_closed(), 'an automation error must not mask a failed close'
@@ -58,4 +58,4 @@ def test_empty_template_offline_file_handoff_and_presenter(tmp_path, browser_fac
     assert _meta(fresh)['guidance']['design-type']['text'] == 'Offline file contribution'
     assert _meta(fresh)['colorScheme'] == LOOK[template]
     _edit(fresh)
-    expect(fresh.get_by_role('button', name='Fertig', exact=True)).to_be_visible()
+    expect(fresh.get_by_role('button', name='Done', exact=True)).to_be_visible()

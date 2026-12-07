@@ -272,9 +272,9 @@ RUNTIME = r'''(() => {
     refreshPaints();
     document.dispatchEvent(new CustomEvent('sf:reference-colors',{detail:{scheme:id}}));
   }
-  select.setAttribute('aria-label','Farbschema');
+  select.setAttribute('aria-label','Color scheme');
   const label=document.querySelector('label[for="theme-select"]');
-  if(label)label.textContent='Farbschema';
+  if(label)label.textContent='Color scheme';
   custom.hidden=true;custom.disabled=true;custom.setAttribute('aria-hidden','true');
   select.addEventListener('change',event=>{event.stopImmediatePropagation();event.preventDefault();apply(select.value);},true);
   const observer=new MutationObserver(()=>refreshPaints());

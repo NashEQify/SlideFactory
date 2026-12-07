@@ -18,35 +18,35 @@ from test_presenter_timing import _deck, _presenter
 
 
 def _eye(page, position, action):
-    return page.get_by_role("button", name=f"Folie {position} {action}", exact=True)
+    return page.get_by_role("button", name=f"{action} Slide {position}", exact=True)
 
 
 def test_visibility_edit_history_guard_and_saved_handoff(tmp_path, browser_factory):
     page = browser_factory(_ready(tmp_path))
     ids, objects, metadata = _slide_ids(page), _object_ids(page), _meta(page)
     _edit(page)
-    _eye(page, 1, "ausblenden").focus()
+    _eye(page, 1, "Hide").focus()
     page.keyboard.press("Enter")
-    expect(_eye(page, 1, "einblenden")).to_be_focused()
-    expect(page.get_by_role("button", name="Folie 1 · ausgeblendet")).to_have_attribute(
+    expect(_eye(page, 1, "Show")).to_be_focused()
+    expect(page.get_by_role("button", name="Slide 1 · hidden")).to_have_attribute(
         "aria-current", "true"
     )
     page.keyboard.press("Control+z")
-    expect(_eye(page, 1, "ausblenden")).to_be_focused()
+    expect(_eye(page, 1, "Hide")).to_be_focused()
     page.keyboard.press("Control+y")
-    expect(_eye(page, 1, "einblenden")).to_be_focused()
-    _eye(page, 2, "ausblenden").click()
+    expect(_eye(page, 1, "Show")).to_be_focused()
+    _eye(page, 2, "Hide").click()
     expect(
-        page.get_by_role("button", name=re.compile("^Folie 3 ausblenden"))
+        page.get_by_role("button", name=re.compile("^Hide Slide 3"))
     ).to_be_disabled()
-    expect(page.get_by_role("button", name="Folie 3 löschen")).to_be_disabled()
+    expect(page.get_by_role("button", name="Delete Slide 3")).to_be_disabled()
     fresh = browser_factory(_download(page, tmp_path / "hidden.html"))
     expect(fresh.locator("#sf-slide-choice")).to_have_value(ids[2])
-    expect(fresh.get_by_role("button", name="Vorherige Folie")).to_be_disabled()
+    expect(fresh.get_by_role("button", name="Previous slide")).to_be_disabled()
     _edit(fresh)
-    fresh.get_by_role("button", name="Folie 1 · ausgeblendet").click()
+    fresh.get_by_role("button", name="Slide 1 · hidden").click()
     expect(fresh.locator('[data-sf-id="qa-text"]')).to_be_visible()
-    _eye(fresh, 1, "einblenden").click()
+    _eye(fresh, 1, "Show").click()
     recovered = browser_factory(_download(fresh, tmp_path / "restored.html"))
     assert (_slide_ids(recovered), _object_ids(recovered)) == (ids, objects)
     for field in ("notes", "guidance", "deckId", "qaExtension"):
@@ -67,11 +67,11 @@ def test_hidden_middle_presenter_and_print(tmp_path, browser_factory):
         )
     )
     popup = _presenter(page)
-    expect(popup.locator("#target")).to_contain_text("Ziel 01:30")
+    expect(popup.locator("#target")).to_contain_text("Target 01:30")
     expect(popup.locator("#next-preview")).to_have_attribute(
         "srcdoc", re.compile('data-sf-slide="outlook"')
     )
-    popup.get_by_role("button", name="Nächste Folie").click()
+    popup.get_by_role("button", name="Next slide").click()
     expect(page.locator("#sf-slide-choice")).to_have_value("outlook")
     popup.keyboard.press("ArrowLeft")
     expect(page.locator("#sf-slide-choice")).to_have_value("intro")
@@ -89,15 +89,15 @@ def test_hidden_middle_presenter_and_print(tmp_path, browser_factory):
     extracted = subprocess.check_output(["pdftotext", str(native_pdf), "-"], text=True)
     sheets = [sheet for sheet in extracted.split("\f") if sheet.strip()]
     assert len(sheets) == 2
-    assert "Gemeinsam" in sheets[0] and "Perspektive" in sheets[1]
+    assert "Creating" in sheets[0] and "perspective" in sheets[1]
     page.emulate_media(media="screen")
-    page.get_by_role("button", name="Drucken/PDF").click()
+    page.get_by_role("button", name="Print/PDF").click()
     page.locator("#sf-print-range").fill("2")
-    page.get_by_role("button", name="Drucken", exact=True).click()
-    expect(page.locator("#sf-print-error")).to_contain_text("nur ausgeblendete")
+    page.get_by_role("button", name="Print", exact=True).click()
+    expect(page.locator("#sf-print-error")).to_contain_text("only hidden")
     page.locator("#sf-print-range").fill("1-3")
     with page.expect_popup() as opened:
-        page.get_by_role("button", name="Drucken", exact=True).click()
+        page.get_by_role("button", name="Print", exact=True).click()
     pages = opened.value.locator(".sf-print-page")
     expect(pages).to_have_count(2)
     assert pages.evaluate_all("(pages)=>pages.map(p=>p.dataset.slide)") == [

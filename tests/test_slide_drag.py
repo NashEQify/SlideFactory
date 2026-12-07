@@ -46,10 +46,10 @@ def test_mouse_order_undo_and_saved_print_handoff(
     _edit(page)
     expect(page.locator(".sf-thumbnails")).to_be_visible()
     assert (
-        page.get_by_role("button", name="Folie 1 nach vorne", exact=True).count() == 0
+        page.get_by_role("button", name="Move Slide 1 forward", exact=True).count() == 0
     )
     expect(
-        page.get_by_role("button", name="Folie 1 löschen", exact=True)
+        page.get_by_role("button", name="Delete Slide 1", exact=True)
     ).to_be_visible()
 
     _start_drag(page, original[0])
@@ -79,9 +79,9 @@ def test_mouse_order_undo_and_saved_print_handoff(
     assert sorted(_object_ids(fresh)) == sorted(objects)
     for field in ("notes", "guidance", "qaExtension", "deckId"):
         assert _meta(fresh)[field] == metadata[field]
-    fresh.get_by_role("button", name="Drucken/PDF", exact=True).click()
+    fresh.get_by_role("button", name="Print/PDF", exact=True).click()
     with fresh.expect_popup() as opened:
-        fresh.get_by_role("button", name="Drucken", exact=True).click()
+        fresh.get_by_role("button", name="Print", exact=True).click()
     popup = opened.value
     expect(popup.locator("html")).to_have_attribute(
         "data-sf-print-ready", "true", timeout=20000
@@ -166,7 +166,7 @@ def test_mouse_cancel_click_edge_scroll_and_keyboard(
     expect(item).to_be_focused()
     page.keyboard.press("Alt+ArrowUp")
     assert _slide_ids(page) == original
-    page.get_by_role("button", name="Fertig", exact=True).click()
+    page.get_by_role("button", name="Done", exact=True).click()
     expect(item).to_have_attribute("draggable", "false")
     item.focus()
     page.keyboard.press("Alt+ArrowDown")
@@ -196,12 +196,12 @@ def test_sidebar_follows_navigation_and_reopen_without_stealing_focus(
         page.keyboard.press("ArrowRight")
     assert_visible_entry(ids[12])
     assert page.evaluate("document.activeElement === document.body")
-    previous = page.get_by_role("button", name="Vorherige Folie")
+    previous = page.get_by_role("button", name="Previous slide")
     for _ in range(8):
         previous.click()
     assert_visible_entry(ids[4])
     expect(previous).to_be_focused()
-    next_button = page.get_by_role("button", name="Nächste Folie")
+    next_button = page.get_by_role("button", name="Next slide")
     for i in range(5, 16):
         next_button.click()
         assert_visible_entry(ids[i])

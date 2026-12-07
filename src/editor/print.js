@@ -51,18 +51,18 @@ function createPrinter(doc, previews, owner) {
       positions = new Set();
     for (const part of value.replace(/–/g, '-').split(',')) {
       const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-      if (!match) throw Error('Bitte Folien als 1,3-5 eingeben oder das Feld leer lassen.');
+      if (!match) throw Error('Enter slides as 1,3-5 or leave the field empty.');
       const start = Number(match[1]),
         end = Number(match[2] || match[1]);
       if (start < 1 || end < start || end > numbered.length)
-        throw Error(`Bitte Folien zwischen 1 und ${numbered.length} auswählen.`);
+        throw Error(`Choose slides between 1 and ${numbered.length}.`);
       for (let i = start; i <= end; i++) positions.add(i - 1);
     }
     const selected = [...positions]
       .sort((a, b) => a - b)
       .map((index) => numbered[index])
       .filter((slide) => !doc.isHidden(slide));
-    if (!selected.length) throw Error('Der gewählte Bereich enthält nur ausgeblendete Folien.');
+    if (!selected.length) throw Error('The chosen range contains only hidden slides.');
     return selected;
   }
   async function print(mode = 'slides', selected = doc.visibleSlides()) {
@@ -74,7 +74,7 @@ function createPrinter(doc, previews, owner) {
     const popup = window.open('', '_blank');
     output = popup;
     if (!popup) {
-      owner.error('Druckansicht wurde blockiert. Bitte Popups für diese Datei erlauben.');
+      owner.error('The print view was blocked. Please allow pop-ups for this file.');
       return;
     }
     const controller = new AbortController(),
@@ -83,8 +83,8 @@ function createPrinter(doc, previews, owner) {
     const label = (slide) =>
       doc.isDeepDive(slide)
         ? `Deep Dive · ${doc.deepDiveName(slide)}`
-        : `Folie ${doc.slideNumber(slide)}`;
-    let phase = 'Folien vorbereiten',
+        : `Slide ${doc.slideNumber(slide)}`;
+    let phase = 'Preparing slides',
       completed = 0,
       phaseStart = Date.now(),
       status = null,
@@ -105,12 +105,12 @@ function createPrinter(doc, previews, owner) {
     function cancel() {
       if (generation !== request) return;
       closeOutput();
-      if (!failed) owner.message('Druckvorbereitung abgebrochen.');
+      if (!failed) owner.message('Print preparation canceled.');
     }
     function update() {
       if (!status || failed) return;
       const slow = Date.now() - phaseStart >= 10000;
-      const text = `${phase}: ${completed} / ${slides.length} Folien bereit.${slow ? ' Das Laden dauert länger. Bitte warten oder abbrechen.' : ' Bitte warten …'}`;
+      const text = `${phase}: ${completed} / ${slides.length} slides ready.${slow ? ' Loading is taking longer. Please wait or cancel.' : ' Please wait …'}`;
       if (status.textContent !== text) status.textContent = text;
       progress.value = completed;
     }
@@ -122,10 +122,10 @@ function createPrinter(doc, previews, owner) {
       status.setAttribute('aria-live', 'polite');
       progress = popup.document.createElement('progress');
       progress.max = slides.length;
-      progress.setAttribute('aria-label', 'Vorbereitete Folien');
+      progress.setAttribute('aria-label', 'Prepared slides');
       const button = popup.document.createElement('button');
       button.type = 'button';
-      button.textContent = 'Abbrechen';
+      button.textContent = 'Cancel';
       button.addEventListener('click', cancel);
       controls.append(status, progress, button);
       popup.document.body.append(controls);
@@ -133,7 +133,7 @@ function createPrinter(doc, previews, owner) {
     }
     function frameReady(frame, number) {
       return new Promise((resolve, reject) => {
-        let stage = 'Druckvorschau',
+        let stage = 'Print preview',
           settled = false;
         const finish = (error) => {
           if (settled) return;
@@ -148,13 +148,12 @@ function createPrinter(doc, previews, owner) {
             resolve();
           }
         };
-        const aborted = () =>
-          finish(new DOMException('Druckvorbereitung abgebrochen.', 'AbortError'));
+        const aborted = () => finish(new DOMException('Print preparation canceled.', 'AbortError'));
         const timeout = setTimeout(
           () =>
             finish(
               Error(
-                `${stage} der ${number} nach 120 Sekunden nicht bereit. Bitte erneut versuchen oder diese Folie prüfen.`,
+                `${stage} for ${number} not ready after 120 seconds. Please try again or check this slide.`,
               ),
             ),
           120000,
@@ -162,18 +161,18 @@ function createPrinter(doc, previews, owner) {
         async function loaded() {
           if (settled) return;
           try {
-            stage = 'Schriften';
+            stage = 'Fonts';
             await frame.contentDocument.fonts?.ready;
             if (settled) return;
             if ([...frame.contentDocument.fonts].some((font) => font.status === 'error'))
-              throw Error('Eine Schrift konnte nicht geladen werden.');
-            stage = 'Bilder';
+              throw Error('A font could not be loaded.');
+            stage = 'Images';
             await Promise.all([...frame.contentDocument.images].map((img) => img.decode()));
             if (settled) return;
             frame.contentDocument.body.getBoundingClientRect();
             finish();
           } catch (error) {
-            finish(Error(`${stage} der ${number}: ${error.message}`));
+            finish(Error(`${stage} for ${number}: ${error.message}`));
           }
         }
         controller.signal.addEventListener('abort', aborted, { once: true });
@@ -181,7 +180,7 @@ function createPrinter(doc, previews, owner) {
       });
     }
     popup.document.write(
-      `<!DOCTYPE html><html lang="de"><head><title>Druckvorbereitung</title><style>${statusStyle}</style></head><body></body></html>`,
+      `<!DOCTYPE html><html lang="en"><head><title>Preparing print</title><style>${statusStyle}</style></head><body></body></html>`,
     );
     popup.document.close();
     showProgress();
@@ -204,13 +203,11 @@ function createPrinter(doc, previews, owner) {
           update();
         }
       if (!doc.accepts(ticket))
-        throw Error(
-          'Die Präsentation wurde während der Druckvorbereitung geändert. Bitte erneut drucken.',
-        );
+        throw Error('The presentation changed while print was being prepared. Please print again.');
       const scale = withNotes ? (186 * 96) / 25.4 / 1600 : (320 * 96) / 25.4 / 1600;
       popup.document.open();
       popup.document
-        .write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; img-src data:; font-src data:; style-src 'unsafe-inline'"><title>${onlyNotes ? 'Nur Notizen' : withNotes ? 'Folien mit Notizen darunter' : 'Folien'}</title><style>
+        .write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; img-src data:; font-src data:; style-src 'unsafe-inline'"><title>${onlyNotes ? 'Notes only' : withNotes ? 'Slides with notes below' : 'Slides'}</title><style>
       @page{size:${withNotes ? 'A4 portrait' : '320mm 180mm'};margin:${withNotes ? '12mm' : '0'}}
       *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;background:white;color:black;font:14pt/1.45 Arial,sans-serif}body{width:${withNotes ? '186mm' : '320mm'}}
       .sf-print-page{break-before:page;page-break-before:always;margin:0;padding:0}.sf-print-page:first-of-type{break-before:auto;page-break-before:auto}
@@ -219,7 +216,7 @@ function createPrinter(doc, previews, owner) {
       .sf-print-notes{margin-top:8mm;white-space:pre-wrap;overflow-wrap:anywhere}.sf-print-notes p,.sf-print-notes li{break-inside:auto;page-break-inside:auto;orphans:2;widows:2}.sf-print-notes p{margin:0 0 .6em}.sf-print-notes ul,.sf-print-notes ol{padding-left:1.8em}
       ${statusStyle}</style></head><body></body></html>`);
       popup.document.close();
-      phase = 'Druckvorschauen laden';
+      phase = 'Loading print previews';
       completed = 0;
       phaseStart = Date.now();
       showProgress();
@@ -256,9 +253,7 @@ function createPrinter(doc, previews, owner) {
       popup.document.body.getBoundingClientRect();
       if (!current()) return;
       if (!doc.accepts(ticket))
-        throw Error(
-          'Die Präsentation wurde während der Druckvorbereitung geändert. Bitte erneut drucken.',
-        );
+        throw Error('The presentation changed while print was being prepared. Please print again.');
       controls.remove();
       status = null;
       popup.document.documentElement.dataset.sfPrintReady = 'true';
@@ -269,11 +264,11 @@ function createPrinter(doc, previews, owner) {
     } catch (error) {
       if (current()) {
         failed = true;
-        owner.error(`Druckvorbereitung fehlgeschlagen: ${error.message}`);
+        owner.error(`Print preparation failed: ${error.message}`);
         status.setAttribute('role', 'alert');
-        status.textContent = `Druckvorbereitung fehlgeschlagen: ${error.message}`;
+        status.textContent = `Print preparation failed: ${error.message}`;
         progress.remove();
-        controls.querySelector('button').textContent = 'Schließen';
+        controls.querySelector('button').textContent = 'Close';
       }
     } finally {
       job.stop();

@@ -48,7 +48,7 @@ selection retention, sanitized paste, IME and grouped local history. The toolbar
 shows B/I, the pt dropdown without a visible size label, and square pictogram
 buttons for ordered/unordered lists (retain accessible names). Omit the explanatory
 note-storage sentence. Open notes are immediately editable in the main window,
-including outside slide edit mode; Bearbeiten gates slide editing only.
+including outside slide edit mode; Edit gates slide editing only.
 Plaintext and format mutate atomically. The user's subsequent
 explicit UI correction removes notes import/export and their unused plumbing;
 saved notes remain in the complete HTML and printing supplies note-only output.
@@ -75,8 +75,8 @@ their separate panel layout.
 
 ## Print contract
 
-Drucken/PDF opens a compact accessible dialog: a slide-range field and the three
-choices Folien (default), Folien mit Notizen darunter, Nur Notizen. Empty range
+Print/PDF opens a compact accessible dialog: a slide-range field and the three
+choices Slides (default), Slides with notes below, Notes only. Empty range
 means all; accept comma-separated numbers/inclusive ascending ranges, such as
 `1, 3-5`. Whitespace is optional; normalize an en dash to a hyphen. Reject malformed,
 reversed and out-of-bounds ranges visibly before opening output. Deduplicate and
@@ -167,11 +167,11 @@ Ordinary textboxes also move by dragging their surface while not editing text.
 A click without dragging enters text editing at the clicked position; active
 text editing retains native range selection. Escape leaves typing. Reuse local
 geometry Undo and clear pending presses on cancellation or command settlement.
-Bild einfügen uses a landscape-plus SVG directly after the overview control,
+Insert image uses a landscape-plus SVG directly after the overview control,
 before the flexible toolbar spacer. Undo uses an arrow icon in the right action
-group. Square icon buttons center their contents on both axes. Rename Für den
-Agenten to Kommentare. Hide the
-Referentenansicht launch button while slide editing. Text tools use B/I, left/center/
+group. Square icon buttons center their contents on both axes. Rename the former Für den
+Agenten panel to Comments. Hide the
+Presenter view launch button while slide editing. Text tools use B/I, left/center/
 right alignment and numbered/bullet-list pictograms, with accessible labels and
 titles. These actions participate in the existing local object history.
 The yellow highlighter acts on the selected slide-text range, or the entire
@@ -186,7 +186,7 @@ promote that root to a div with the same ID/kind/parent and preserve its effecti
 typography/box appearance, including tag-selector styling. Undo restores the
 original root; redo and saved HTML must parse validly. Other objects are untouched.
 
-Selected image tools include a trash icon with title/accessible name Bild löschen.
+Selected image tools include a trash icon with title/accessible name Delete image.
 Remove the entire image frame through local reversible placement state; Undo
 restores identity, original image, crop, geometry and authored sibling position.
 The trash control is available only while editing a selected image, outside the
@@ -212,7 +212,7 @@ parent/following sibling before its dependent. Retain later style/image/subtree
 changes after their placement; do not sample uncommitted input sessions. This
 keeps coalesced final placements independent of removed intermediate anchors.
 
-Place a native color picker beside Farbschema for a chosen background. Optional
+Place a native color picker beside Color scheme for a chosen background. Optional
 `backgroundColor` metadata is a validated six-digit-hex override of the selected palette's
 background token; other tokens and design remain independent. Its absence means
 the palette background. Color edits are local and undoable, survive complete

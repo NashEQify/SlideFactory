@@ -16,7 +16,7 @@ For editor, persistence or handoff changes:
 
 - Make representative text/layout changes and leave a note and agent guidance.
 - Insert/replace a raster image, crop it, then re-crop or cancel; retain originals.
-- Download through **HTML speichern**, reopen the actual download in a fresh
+- Download through **Save HTML**, reopen the actual download in a fresh
   browser context, and verify text, frames, colors, notes/guidance and image crop.
 - Apply an agent change to that saved file and reopen it in a context with the
   old draft. The new file must win. Even a direct CSS/meta edit at the same
@@ -31,7 +31,7 @@ For editor, persistence or handoff changes:
   slide time, pace (growing deficit beyond a slide's duration), part scope,
   continuity across back navigation, backup jump and Backspace return, pause
   and reset.
-- With Referentenansicht, verify current/next, notes, navigation and timer after
+- With the Presenter view, verify current/next, notes, navigation and timer after
   popup close/reopen. Notes appear once and are read-only; main-window changes
   update that view and survive the actual download. Retained rich notes cannot
   overwrite edited canonical text. X and Escape close even after disconnection.

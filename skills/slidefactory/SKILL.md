@@ -43,9 +43,9 @@ All six base files include `git@griessing.com` in the HTML author metadata.
 
 For revisions, the user's **latest saved HTML** is the input. Read it before
 editing. Never recreate the presentation from a starter or overwrite direct
-changes with an earlier chat version. `Fertig` leaves edit mode and keeps a
-browser-local draft; `HTML speichern` → *Arbeitsstand mit Notizen* downloads the
-complete handoff file. *Weitergabe ohne Notizen* is an outgoing copy without
+changes with an earlier chat version. `Done` leaves edit mode and keeps a
+browser-local draft; `Save HTML` → *Working copy with notes* downloads the
+complete handoff file. *Shared copy without notes* is an outgoing copy without
 speaker notes, guidance or post-its; never continue work from it. Browser
 drafts alone are unavailable to an agent reading a disk file. If the input is
 unclear, establish which saved file contains the current work.
@@ -92,7 +92,7 @@ requires a decision or could not be fulfilled; don't silently mark it complete.
 
 Run the helper validator on the actual result. Open the resulting complete file
 offline in a browser, inspect affected slides and exercise relevant editor/save
-behavior. For a handoff or editor change, test an actual `HTML speichern` download
+behavior. For a handoff or editor change, test an actual `Save HTML` download
 and reopen it in a fresh context. Read [verification.md](references/verification.md)
 for the concrete checks. Validation does not prove visual quality.
 
@@ -117,7 +117,7 @@ The presenter shows a single read-only notes surface, current/next previews and
 compact timer/wall-clock controls, plus a live pace (ahead/behind plan) per
 `data-sf-part` or whole deck and the time on the current slide against its
 `data-sf-duration`. Its top-right X and Escape close the window.
-Use **Drucken/PDF** or **Ctrl/Cmd+P** for slides, slides with notes below, or notes
+Use **Print/PDF** or **Ctrl/Cmd+P** for slides, slides with notes below, or notes
 only; the optional range accepts `1,3-5`, and an empty range means all slides.
 Slide pages are 320 × 180 mm (16:9); notes use A4 portrait with normal overflow
 pages. Direct browser-menu printing uses the slide format too, including migrated
@@ -139,7 +139,7 @@ The editorial starter's three circles, connector and dark intro panel are
 individual editable shapes; editor-only upgrades do not rewrite older decoration.
 Slide links (chain icon in the insertion group, crosshair to retarget) jump to a
 slide by its stable ID; they are editable text objects styled by the template.
-After a jump, B, Backspace or the small `↩ Zurück` chip at the slide's bottom
+After a jump, B, Backspace or the small `↩ Back` chip at the slide's bottom
 right returns to the origin slide, so backup slides need no hand-made return links
 or footer hints. B also closes an open deep dive.
  `validate` reports missing targets;

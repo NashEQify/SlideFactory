@@ -22,9 +22,9 @@ def test_group_font_size_is_available(tmp_path, browser_factory):
     _edit(page)
     for key in ["intro-title", "intro-subtitle"]:
         page.locator(f'[data-sf-id="{key}"]').click(modifiers=["Control"])
-    expect(page.get_by_role("button", name="2 Objekte verschieben")).to_be_visible()
+    expect(page.get_by_role("button", name="2 objects")).to_be_visible()
     expect(
-        page.get_by_role("combobox", name="Schriftgröße", exact=True)
+        page.get_by_role("combobox", name="Font size", exact=True)
     ).to_be_enabled()
 
 
@@ -70,17 +70,17 @@ def test_mixed_group_font_history_runs_and_saved_handoff(tmp_path, browser_facto
         page.locator(f'[data-sf-id="{key}"]').click(
             position={"x": 2, "y": 2}, modifiers=["Control"]
         )
-    group = page.get_by_role("button", name="4 Objekte verschieben")
+    group = page.get_by_role("button", name="4 objects")
     expect(group).to_be_visible()
-    size = page.get_by_role("combobox", name="Schriftgröße", exact=True)
+    size = page.get_by_role("combobox", name="Font size", exact=True)
     expect(size).to_be_enabled()
-    expect(size.locator("option:checked")).to_have_text("Gemischt")
-    for label in ["Schriftart", "Objekt löschen", "Bild zuschneiden", "Füllfarbe"]:
+    expect(size.locator("option:checked")).to_have_text("Mixed")
+    for label in ["Font", "Delete object", "Crop image", "Fill color"]:
         expect(page.get_by_label(label, exact=True)).to_be_disabled()
-    page.get_by_role("button", name="Schrift vergrößern", exact=True).click()
+    page.get_by_role("button", name="Increase font size", exact=True).click()
     assert _sizes(page) == pytest.approx([n + 2 for n in original], abs=0.01)
-    expect(size.locator("option:checked")).to_have_text("Gemischt")
-    page.get_by_role("button", name="Schrift verkleinern", exact=True).click()
+    expect(size.locator("option:checked")).to_have_text("Mixed")
+    page.get_by_role("button", name="Decrease font size", exact=True).click()
     assert _sizes(page) == pytest.approx(original, abs=0.01)
     size.focus()
     size.select_option("18")
@@ -89,7 +89,7 @@ def test_mixed_group_font_history_runs_and_saved_handoff(tmp_path, browser_facto
     assert _sizes(page) == pytest.approx([18] * 5, abs=0.01)
     page.keyboard.press("Control+z")
     assert _sizes(page) == pytest.approx(original, abs=0.01)
-    expect(size.locator("option:checked")).to_have_text("Gemischt")
+    expect(size.locator("option:checked")).to_have_text("Mixed")
     page.keyboard.press("Control+y")
     assert _sizes(page) == pytest.approx([18] * 5, abs=0.01)
     expect(page.locator('[data-sf-id="words"] em')).to_have_text("Beta")
@@ -110,14 +110,14 @@ def test_mixed_group_font_history_runs_and_saved_handoff(tmp_path, browser_facto
     _edit(fresh)
     for key in ["shape", "empty"]:
         fresh.locator(f'[data-sf-id="{key}"]').click(modifiers=["Control"])
-    expect(fresh.get_by_role("button", name="2 Objekte verschieben")).to_be_visible()
+    expect(fresh.get_by_role("button", name="2 objects")).to_be_visible()
     expect(
-        fresh.get_by_role("combobox", name="Schriftgröße", exact=True)
+        fresh.get_by_role("combobox", name="Font size", exact=True)
     ).to_be_disabled()
     expect(
-        fresh.get_by_role("button", name="Schrift vergrößern", exact=True)
+        fresh.get_by_role("button", name="Increase font size", exact=True)
     ).to_be_disabled()
-    expect(fresh.get_by_role("button", name="Rückgängig", exact=True)).to_be_disabled()
+    expect(fresh.get_by_role("button", name="Undo", exact=True)).to_be_disabled()
 
 
 def test_nested_keyboard_configuration_survives_group_font_history(
@@ -150,10 +150,10 @@ def test_nested_keyboard_configuration_survives_group_font_history(
             position={"x": 2, "y": 2}, modifiers=["Control"]
         )
     original = nested.inner_html()
-    page.get_by_role("button", name="Schrift vergrößern", exact=True).click()
+    page.get_by_role("button", name="Increase font size", exact=True).click()
     formatted = nested.inner_html()
     page.keyboard.press("Control+z")
-    expect(page.get_by_role("button", name="3 Objekte verschieben")).to_be_visible()
+    expect(page.get_by_role("button", name="3 objects")).to_be_visible()
     assert nested.inner_html() == original
     tab_to_nested()
     page.keyboard.press("Control+y")

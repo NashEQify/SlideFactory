@@ -54,11 +54,11 @@ def test_modified_click_atomic_group_move_and_download(tmp_path, browser_factory
     before = _styles(nodes)
     outer.click(position={"x": 2, "y": 2})
     flow.click(modifiers=["Control"])
-    group = page.get_by_role("button", name="2 Objekte verschieben")
+    group = page.get_by_role("button", name="2 objects")
     expect(group).to_be_visible()
-    expect(page.get_by_role("button", name="Größe ändern unten rechts")).to_be_hidden()
+    expect(page.get_by_role("button", name="Resize bottom right")).to_be_hidden()
     other.click(modifiers=["Control"])
-    expect(page.get_by_role("button", name="3 Objekte verschieben")).to_be_visible()
+    expect(page.get_by_role("button", name="3 objects")).to_be_visible()
     other.click(modifiers=["Control"])
     start = [n.bounding_box() for n in [outer, inner, flow]]
     _pointer(page, flow, 34, 16)
@@ -99,7 +99,7 @@ def test_marquee_normalizes_nested_members_and_nudges_once(tmp_path, browser_fac
         steps=4,
     )
     page.mouse.up()
-    group = page.get_by_role("button", name="2 Objekte verschieben")
+    group = page.get_by_role("button", name="2 objects")
     expect(group).to_be_visible()
     page.keyboard.press("Shift+ArrowRight")
     nudged = _styles(nodes)
@@ -117,7 +117,7 @@ def test_marquee_normalizes_nested_members_and_nudges_once(tmp_path, browser_fac
     page.mouse.move(b["x"] + 12, b["y"] + 12, steps=3)
     page.mouse.up()
     page.keyboard.up("Control")
-    expect(page.get_by_role("button", name="3 Objekte verschieben")).to_be_visible()
+    expect(page.get_by_role("button", name="3 objects")).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.locator("#sf-selection")).to_be_hidden()
     # Pin the focused object, tab to a sibling and toggle it from the keyboard.
@@ -127,7 +127,7 @@ def test_marquee_normalizes_nested_members_and_nudges_once(tmp_path, browser_fac
     expect(other).to_be_focused()
     page.keyboard.press("Control+Space")
     expect(group).to_be_visible()
-    page.get_by_role("button", name="Fertig", exact=True).click()
+    page.get_by_role("button", name="Done", exact=True).click()
     expect(page.locator("#sf-selection")).to_be_hidden()
 
 
@@ -146,7 +146,7 @@ def test_group_spacing_with_individual_transforms(tmp_path, browser_factory, css
     outer, _, flow, _ = _objects(page)
     outer.click(position={"x": 2, "y": 2})
     flow.click(modifiers=["Control"])
-    group = page.get_by_role("button", name="2 Objekte verschieben")
+    group = page.get_by_role("button", name="2 objects")
     expect(group).to_be_visible()
     start = [node.bounding_box() for node in (outer, flow)]
     _pointer(page, outer, 34, 16)

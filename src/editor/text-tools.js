@@ -88,7 +88,7 @@ function createTextTools(doc, hooks) {
     if (!plan?.scopes.length) return false;
     const amount = Number(value);
     if (!Number.isFinite(amount)) return false;
-    doc.run('Schriftgrößen ändern', plan.scopes, () => {
+    doc.run('Change font sizes', plan.scopes, () => {
       for (const [element, size] of plan.fonts)
         element.style.fontSize = `${clampFont(delta ? size + amount : amount)}pt`;
     });
@@ -294,7 +294,7 @@ function createTextTools(doc, hooks) {
         break;
       }
     }
-    if (!remove && !value) throw Error('Der Textmarker kann hier nicht eindeutig gesetzt werden.');
+    if (!remove && !value) throw Error('The highlight cannot be applied unambiguously here.');
     document.execCommand('hiliteColor', false, remove ? 'transparent' : value);
     if (!remove)
       for (const node of element.querySelectorAll('[style]'))
@@ -326,12 +326,12 @@ function createTextTools(doc, hooks) {
     if (blocks[name]) {
       const property = blocks[name];
       doc.run(
-        'Absatz formatieren',
+        'Format paragraph',
         [{ kind: 'style', id: element.dataset.sfId, properties: [property] }],
         () => element.style.setProperty(property, String(value)),
       );
     } else {
-      doc.run('Text formatieren', [{ kind: 'subtree', id: element.dataset.sfId }], () =>
+      doc.run('Format text', [{ kind: 'subtree', id: element.dataset.sfId }], () =>
         hooks.interaction.mutateText(() => {
           if (name === 'fontSize')
             rangeStyle(
@@ -374,7 +374,7 @@ function createTextTools(doc, hooks) {
       restore(element, range);
       colorSession = {
         id: element.dataset.sfId,
-        token: doc.begin('Textfarbe ändern', [{ kind: 'subtree', id: element.dataset.sfId }]),
+        token: doc.begin('Change text color', [{ kind: 'subtree', id: element.dataset.sfId }]),
         spans: null,
       };
     }
@@ -427,7 +427,7 @@ function createTextTools(doc, hooks) {
       })
       .catch((failure) => {
         if (failure.name !== 'AbortError')
-          hooks.error('Die Pipette ist hier nicht verfügbar. Bitte das Farbrad verwenden.');
+          hooks.error('The eyedropper is not available here. Please use the color wheel.');
       })
       .finally(() => {
         if (pipette === controller) pipette = null;
@@ -508,7 +508,7 @@ function createTextTools(doc, hooks) {
     if (script && element.contains(script) && copied.inline['vertical-align'] === 'baseline')
       copied.inline['vertical-align'] = getComputedStyle(script).verticalAlign;
     hooks.painterChanged?.(true);
-    hooks.message('Format aufgenommen. Ziel anklicken; Escape bricht ab.');
+    hooks.message('Format copied. Click the target; Escape cancels.');
   }
   function applyCopied(target) {
     if (!copied || !target || !hooks.interaction.editing) return false;
@@ -556,7 +556,7 @@ function createTextTools(doc, hooks) {
       scopes.push({ kind: 'style', id: root.dataset.sfId, properties: Object.keys(properties) });
     if (!scopes.length) return true;
     if (isText && format.text) hooks.interaction.beginText(target);
-    doc.run('Format übertragen', scopes, () => {
+    doc.run('Apply format', scopes, () => {
       if (properties)
         for (const [name, value] of Object.entries(properties)) root.style.setProperty(name, value);
       if (isText && format.text) {

@@ -174,10 +174,10 @@ function createNotesCodec(document) {
       format.text.length > 200000 ||
       format.html.length > 800000
     )
-      throw Error('Ungültige formatierte Referentennotizen.');
+      throw Error('Invalid formatted speaker notes.');
     const root = tree(format.html);
     if (!validTree(root) || serialize(root) !== format.html || projection(root) !== format.text)
-      throw Error('Ungültiges Notizformat oder abweichender Notiztext.');
+      throw Error('Invalid note format or mismatched note text.');
     return format;
   }
   const plain = (text) => (text === '' ? '' : `<p>${escape(text).replace(/\n/g, '<br>')}</p>`);
@@ -217,15 +217,15 @@ function createNotesEditor(field, toolbar, callbacks, codec) {
   field.classList.add('sf-note-input');
   toolbar.classList.add('sf-note-tools');
   toolbar.setAttribute('role', 'toolbar');
-  toolbar.setAttribute('aria-label', 'Notizen formatieren');
+  toolbar.setAttribute('aria-label', 'Format notes');
   toolbar.innerHTML =
-    '<button type="button" data-note="bold" aria-label="Notizen fett" title="Fett">B</button><button type="button" data-note="italic" aria-label="Notizen kursiv" title="Kursiv">I</button><select aria-label="Notizschriftgröße">' +
+    '<button type="button" data-note="bold" aria-label="Notes bold" title="Bold">B</button><button type="button" data-note="italic" aria-label="Notes italic" title="Italic">I</button><select aria-label="Notes font size">' +
     [8, 10, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72]
       .map((n) => `<option value="${n}"${n === 14 ? ' selected' : ''}>${n} pt</option>`)
       .join('') +
-    '</select><button type="button" data-note="insertUnorderedList" aria-label="Aufzählung" title="Aufzählung">' +
+    '</select><button type="button" data-note="insertUnorderedList" aria-label="Bullets" title="Bullets">' +
     listIcon(false) +
-    '</button><button type="button" data-note="insertOrderedList" aria-label="Nummerierte Liste" title="Nummerierte Liste">' +
+    '</button><button type="button" data-note="insertOrderedList" aria-label="Numbered list" title="Numbered list">' +
     listIcon(true) +
     '</button>';
   function read() {

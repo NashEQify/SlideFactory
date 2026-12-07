@@ -37,13 +37,13 @@ def test_upgrade_actual_old_download_exact_preservation(tmp_path,browser_factory
     restored=restored.replace(json.dumps(_json_script(upgraded)['revision']),json.dumps(_json_script(source)['revision']),1)
     assert restored.encode()==old
     _cli('validate',output);page=browser_factory(output)
-    expect(page.get_by_role('button',name='Drucken/PDF',exact=True)).to_be_visible()
+    expect(page.get_by_role('button',name='Print/PDF',exact=True)).to_be_visible()
     assert page.evaluate('qaCustomHook')==1
-    page.get_by_role('button',name='Referentennotizen',exact=True).click()
-    page.get_by_role('textbox',name='Referentennotizen',exact=True).fill('After upgrade')
+    page.get_by_role('button',name='Speaker notes',exact=True).click()
+    page.get_by_role('textbox',name='Speaker notes',exact=True).fill('After upgrade')
     saved=_download(page,tmp_path/'saved.html');_cli('validate',saved);fresh=browser_factory(saved)
     assert _json_script(saved.read_text())['notes']['intro']=='After upgrade'
-    expect(fresh.get_by_role('button',name='Drucken/PDF',exact=True)).to_be_visible()
+    expect(fresh.get_by_role('button',name='Print/PDF',exact=True)).to_be_visible()
 
 
 @pytest.mark.parametrize('damage',['css','runtime','mixed','forged','unknown','malformed-version','duplicate','destination','same-source'])

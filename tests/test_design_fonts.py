@@ -14,9 +14,9 @@ def test_inserted_text_uses_design_font(tmp_path, browser_factory, template, fam
     path.write_text(_starter(template))
     page = browser_factory(path)
     _edit(page)
-    options = page.get_by_label('Schriftart', exact=True).locator('option').all_text_contents()
+    options = page.get_by_label('Font', exact=True).locator('option').all_text_contents()
     assert options[:len(listed)] == listed
-    page.get_by_role('button', name='Textfeld einfügen', exact=True).click()
+    page.get_by_role('button', name='Insert text box', exact=True).click()
     inserted = page.locator('#sf-deck [data-sf-kind="text"][data-sf-id^="text-"]')
     expect(inserted).to_have_count(1)
     assert inserted.evaluate('n => getComputedStyle(n).fontFamily').split(',')[0].strip('"\' ') == family

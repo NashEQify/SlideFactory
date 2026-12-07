@@ -27,16 +27,16 @@ ORPHAN = 'orphan-detail'
 SECOND_SLIDE = (
     f'<section class="sf-slide" data-sf-slide="{SECOND}" data-sf-deep-dive="">'
     '<h2 class="headline" data-sf-id="second-title" data-sf-kind="text" '
-    'style="position:absolute;left:112px;top:108px;width:1376px;height:70px">Zweiter Vertiefungsinhalt</h2></section>'
+    'style="position:absolute;left:112px;top:108px;width:1376px;height:70px">Second deep-dive content</h2></section>'
 )
 ORPHAN_SLIDE = (
     f'<section class="sf-slide" data-sf-slide="{ORPHAN}" data-sf-deep-dive="Reserve">'
     '<h2 class="headline" data-sf-id="orphan-title" data-sf-kind="text" '
-    'style="position:absolute;left:112px;top:108px;width:1376px;height:70px">Reserveinhalt ohne Verweis</h2></section>'
+    'style="position:absolute;left:112px;top:108px;width:1376px;height:70px">Reserve content without a link</h2></section>'
 )
 LINK = (
     f'<a class="sf-link" data-sf-id="approach-detail-link" data-sf-kind="text" data-sf-link="" href="#{SECOND}" '
-    'style="position:absolute;left:112px;top:800px;width:240px;height:40px">Mehr dazu</a>'
+    'style="position:absolute;left:112px;top:800px;width:240px;height:40px">More on this</a>'
 )
 
 
@@ -46,15 +46,15 @@ def _deck(tmp_path, name='dives.html'):
     source = source.replace(
         'data-sf-id="insights-panel-3" data-sf-kind="box"',
         f'data-sf-id="insights-panel-3" data-sf-kind="box" data-sf-deep-dive-target="{SECOND}"', 1)
-    source = source.replace('<p class="deck-footer">SLIDEFACTORY · ARBEITSWEISE</p>', LINK + '<p class="deck-footer">SLIDEFACTORY · ARBEITSWEISE</p>', 1)
+    source = source.replace('<p class="deck-footer">SLIDEFACTORY · APPROACH</p>', LINK + '<p class="deck-footer">SLIDEFACTORY · APPROACH</p>', 1)
     source = source.replace('<section class="sf-slide" data-sf-slide="agenda"', SECOND_SLIDE + '\n  <section class="sf-slide" data-sf-slide="agenda"', 1)
     source = source.replace('</main>', ORPHAN_SLIDE + '\n</main>', 1)
     meta = _json_script(source)
     for identity in (SECOND, ORPHAN):
         meta['notes'][identity] = ''
         meta['guidance'][identity] = {'text': '', 'status': 'open'}
-    meta['notes'][DETAIL] = 'Detailnotiz zum Deep Dive'
-    meta['notes']['insights'] = 'Notiz zum Befund'
+    meta['notes'][DETAIL] = 'Detail note for the deep dive'
+    meta['notes']['insights'] = 'Note on the findings'
     path = tmp_path / name
     path.write_text(_set_json_script(source, meta), encoding='utf-8')
     return path
@@ -82,35 +82,35 @@ def _state(page):
 def test_storyline_skips_deep_dives_in_view_and_reaches_them_in_edit(tmp_path, browser_factory):
     page = browser_factory(_deck(tmp_path))
     counter = page.locator('#sf-counter')
-    expect(counter).to_have_text('Folie 1 / 5')
+    expect(counter).to_have_text('Slide 1 / 5')
     page.keyboard.press('ArrowRight')
     assert _current(page) == 'agenda', 'the deep dive between intro and agenda is skipped'
-    expect(counter).to_have_text('Folie 2 / 5')
+    expect(counter).to_have_text('Slide 2 / 5')
     page.keyboard.press('End')
     assert _current(page) == 'outlook'
-    expect(counter).to_have_text('Folie 5 / 5')
+    expect(counter).to_have_text('Slide 5 / 5')
     page.keyboard.press('PageDown')
     assert _current(page) == 'outlook'
-    expect(page.get_by_role('button', name='Nächste Folie', exact=True)).to_be_disabled()
+    expect(page.get_by_role('button', name='Next slide', exact=True)).to_be_disabled()
     page.keyboard.press('Home')
     page.keyboard.press('PageUp')
     assert _current(page) == 'intro'
     _edit(page)
-    page.get_by_role('button', name='Nächste Folie', exact=True).click()
+    page.get_by_role('button', name='Next slide', exact=True).click()
     assert _current(page) == SECOND, 'edit mode reaches deep dives like hidden slides'
     expect(counter).to_have_text('Deep Dive · Deep Dive 1')
     page.locator(f'#sf-thumbnail-list button[data-slide="{ORPHAN}"]').click()
     assert _current(page) == ORPHAN
-    expect(page.get_by_role('button', name='Nächste Folie', exact=True)).to_be_disabled()
+    expect(page.get_by_role('button', name='Next slide', exact=True)).to_be_disabled()
     captions = page.locator('#sf-thumbnail-list .sf-thumbnail-caption').all_inner_texts()
     assert captions[1] == 'Deep Dive · Deep Dive 1'
-    assert captions[-2:] == ['Deep Dive · Spitzen im Detail', 'Deep Dive · Reserve']
+    assert captions[-2:] == ['Deep Dive · Peaks in detail', 'Deep Dive · Reserve']
     assert captions[2].startswith('2 · ') and captions[5].startswith('5 · ')
-    expect(page.locator(f'#sf-thumbnail-list button[data-slide="{DETAIL}"]')).to_have_attribute('aria-label', 'Deep Dive · Spitzen im Detail')
+    expect(page.locator(f'#sf-thumbnail-list button[data-slide="{DETAIL}"]')).to_have_attribute('aria-label', 'Deep Dive · Peaks in detail')
     eye = page.locator(f'#sf-thumbnail-list button[data-slide="{DETAIL}"]').locator('xpath=../div/button[1]')
     expect(eye).to_be_disabled()
     # Leaving edit mode on a deep dive returns to the storyline.
-    page.get_by_role('button', name='Fertig', exact=True).click()
+    page.get_by_role('button', name='Done', exact=True).click()
     assert _current(page) == 'outlook'
     expect(_overlay(page)).to_be_hidden()
 
@@ -121,16 +121,16 @@ def test_overlay_opens_closes_blocks_navigation_and_leaves_no_trace(tmp_path, br
     trigger = page.locator('[data-sf-id="insights-panel-2"]')
     expect(trigger).to_have_attribute('role', 'button')
     expect(trigger).to_have_attribute('tabindex', '0')
-    expect(trigger).to_have_attribute('title', 'Doppelklick für Details')
-    expect(page.get_by_role('button', name='Details: Spitzen im Detail', exact=True)).to_have_count(1)
+    expect(trigger).to_have_attribute('title', 'Double-click for details')
+    expect(page.get_by_role('button', name='Details: Peaks in detail', exact=True)).to_have_count(1)
     assert trigger.evaluate('e => getComputedStyle(e).cursor') == 'zoom-in'
     before = _state(page)
 
     trigger.dblclick()
     overlay = _overlay(page)
     expect(overlay).to_be_visible()
-    expect(page.get_by_role('dialog', name='Deep Dive: Spitzen im Detail')).to_be_visible()
-    expect(overlay.locator('.sf-deep-dive-name')).to_have_text('Spitzen im Detail')
+    expect(page.get_by_role('dialog', name='Deep dive: Peaks in detail')).to_be_visible()
+    expect(overlay.locator('.sf-deep-dive-name')).to_have_text('Peaks in detail')
     frame = overlay.locator('iframe')
     expect(frame).to_have_attribute('srcdoc', re.compile(f'data-sf-slide="{DETAIL}"'))
     assert page.locator('[data-sf-id="insights-detail-title"]').count() == 1, 'no duplicated IDs in the document'
@@ -138,7 +138,7 @@ def test_overlay_opens_closes_blocks_navigation_and_leaves_no_trace(tmp_path, br
     box = frame.bounding_box()
     deck = page.locator('#sf-deck').bounding_box()
     assert box['width'] < deck['width'] and abs(box['width'] / box['height'] - 16 / 9) < 0.01
-    expect(page.get_by_role('button', name='Deep Dive schließen', exact=True)).to_be_focused()
+    expect(page.get_by_role('button', name='Close deep dive', exact=True)).to_be_focused()
     for key in ('PageDown', 'ArrowRight', 'ArrowLeft', 'End', 'Home', 'Backspace', 'Control+z'):
         page.keyboard.press(key)
         assert _current(page) == 'insights', key
@@ -153,7 +153,7 @@ def test_overlay_opens_closes_blocks_navigation_and_leaves_no_trace(tmp_path, br
     trigger.focus()
     page.keyboard.press('Enter')
     expect(overlay).to_be_visible()
-    page.get_by_role('button', name='Deep Dive schließen', exact=True).click()
+    page.get_by_role('button', name='Close deep dive', exact=True).click()
     expect(overlay).to_be_hidden()
     expect(trigger).to_be_focused()
 
@@ -191,8 +191,8 @@ def test_several_triggers_slide_link_hash_and_missing_target(tmp_path, browser_f
     expect(overlay.locator('.sf-deep-dive-name')).to_have_text('Deep Dive 1')
     expect(overlay.locator('iframe')).to_have_attribute('srcdoc', re.compile(f'data-sf-slide="{SECOND}"'))
     page.keyboard.press('Escape')
-    page.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
-    expect(overlay.locator('.sf-deep-dive-name')).to_have_text('Spitzen im Detail')
+    page.get_by_role('button', name='Details: Peaks in detail', exact=True).dblclick()
+    expect(overlay.locator('.sf-deep-dive-name')).to_have_text('Peaks in detail')
     page.keyboard.press('Escape')
     # A slide link to a deep dive opens the overlay instead of navigating.
     _go(page, 'approach')
@@ -218,9 +218,9 @@ def test_several_triggers_slide_link_hash_and_missing_target(tmp_path, browser_f
     broken.write_text(path.read_text().replace(f'data-sf-deep-dive-target="{SECOND}"', 'data-sf-deep-dive-target="gone"'))
     page = browser_factory(broken)
     _go(page, 'insights')
-    page.get_by_role('button', name='Details: Ziel fehlt', exact=True).dblclick()
+    page.get_by_role('button', name='Details: target missing', exact=True).dblclick()
     expect(_overlay(page)).to_be_hidden()
-    expect(page.get_by_role('alert')).to_contain_text('existiert nicht mehr')
+    expect(page.get_by_role('alert')).to_contain_text('no longer exists')
 
 
 def test_presenter_follows_deep_dive_both_ways(tmp_path, browser_factory):
@@ -232,27 +232,27 @@ def test_presenter_follows_deep_dive_both_ways(tmp_path, browser_factory):
     expect(popup.locator('#next-preview')).to_have_attribute('srcdoc', re.compile('data-sf-slide="outlook"'))
     banner = popup.locator('#deep-dive')
     expect(banner).to_be_hidden()
-    page.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
+    page.get_by_role('button', name='Details: Peaks in detail', exact=True).dblclick()
     expect(banner).to_be_visible()
-    expect(banner).to_contain_text('Deep Dive offen: Spitzen im Detail')
+    expect(banner).to_contain_text('Deep dive open: Peaks in detail')
     expect(popup.locator('#current-preview')).to_have_attribute('srcdoc', re.compile(f'data-sf-slide="{DETAIL}"'))
-    expect(popup.locator('#notes')).to_have_text('Detailnotiz zum Deep Dive')
+    expect(popup.locator('#notes')).to_have_text('Detail note for the deep dive')
     popup.keyboard.press('ArrowRight')
     popup.wait_for_timeout(200)
     assert _current(page) == 'insights'
     expect(_overlay(page)).to_be_visible()
-    popup.get_by_role('button', name='Deep Dive schließen', exact=True).click()
+    popup.get_by_role('button', name='Close deep dive', exact=True).click()
     expect(_overlay(page)).to_be_hidden()
     expect(banner).to_be_hidden()
     expect(popup.locator('#current-preview')).to_have_attribute('srcdoc', re.compile('data-sf-slide="insights"'))
-    expect(popup.locator('#notes')).to_have_text('Notiz zum Befund')
+    expect(popup.locator('#notes')).to_have_text('Note on the findings')
     # Closing in the main window closes it in the presenter too; Escape there closes the dive first.
-    page.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
+    page.get_by_role('button', name='Details: Peaks in detail', exact=True).dblclick()
     expect(banner).to_be_visible()
     page.keyboard.press('Escape')
     expect(banner).to_be_hidden()
     page.get_by_role('button', name='Details: Deep Dive 1', exact=True).dblclick()
-    expect(banner).to_contain_text('Deep Dive offen: Deep Dive 1')
+    expect(banner).to_contain_text('Deep dive open: Deep Dive 1')
     popup.keyboard.press('Escape')
     expect(_overlay(page)).to_be_hidden()
     expect(banner).to_be_hidden()
@@ -262,11 +262,11 @@ def test_presenter_follows_deep_dive_both_ways(tmp_path, browser_factory):
 
 
 def _print_pages(page, mode, value=''):
-    page.get_by_role('button', name='Drucken/PDF').click()
+    page.get_by_role('button', name='Print/PDF').click()
     page.locator('#sf-print-mode').select_option(mode)
     page.locator('#sf-print-range').fill(value)
     with page.expect_popup() as opened:
-        page.get_by_role('button', name='Drucken', exact=True).click()
+        page.get_by_role('button', name='Print', exact=True).click()
     popup = opened.value
     popup.wait_for_function('document.documentElement.dataset.sfPrintReady === "true"', timeout=30000)
     pages = popup.locator('.sf-print-page').evaluate_all('p => p.map(n => n.dataset.slide)')
@@ -286,12 +286,12 @@ def test_print_appends_named_deep_dives_and_native_print_follows(tmp_path, brows
     assert pages == ['approach', SECOND]
     pages, headings = _print_pages(page, 'only-notes', '3-4')
     assert pages == ['approach', 'insights', SECOND, DETAIL]
-    assert headings == ['Folie 3', 'Folie 4', 'Deep Dive · Deep Dive 1', 'Deep Dive · Spitzen im Detail']
-    page.get_by_role('button', name='Drucken/PDF').click()
+    assert headings == ['Slide 3', 'Slide 4', 'Deep Dive · Deep Dive 1', 'Deep Dive · Peaks in detail']
+    page.get_by_role('button', name='Print/PDF').click()
     page.locator('#sf-print-range').fill('6')
-    page.get_by_role('button', name='Drucken', exact=True).click()
-    expect(page.locator('#sf-print-error')).to_contain_text('zwischen 1 und 5')
-    page.get_by_role('button', name='Abbrechen').click()
+    page.get_by_role('button', name='Print', exact=True).click()
+    expect(page.locator('#sf-print-error')).to_contain_text('between 1 and 5')
+    page.get_by_role('button', name='Cancel').click()
     # Native printing: storyline in order, then named deep dives; the unnamed reserve is left out.
     page.evaluate('window.dispatchEvent(new Event("beforeprint"))')
     page.emulate_media(media='print')
@@ -301,9 +301,9 @@ def test_print_appends_named_deep_dives_and_native_print_follows(tmp_path, brows
     page.emulate_media(media='screen')
     sheets = [sheet for sheet in subprocess.check_output(['pdftotext', str(pdf), '-'], text=True).split('\f') if sheet.strip()]
     assert len(sheets) == 7
-    assert 'Wenige Themen' in sheets[3] and 'Zweiter Vertiefungsinhalt' in sheets[5]
-    assert 'feste Spitzen' in sheets[6]
-    assert not any('Reserveinhalt' in sheet for sheet in sheets)
+    assert 'Few topics' in sheets[3] and 'Second deep-dive content' in sheets[5]
+    assert 'fixed peaks' in sheets[6]
+    assert not any('Reserve content' in sheet for sheet in sheets)
     assert page.locator('[data-sf-runtime-print],[data-sf-runtime-print-last]').count() == 0
 
 
@@ -312,25 +312,25 @@ def test_handoff_reopen_and_helper_edits_keep_the_markup(tmp_path, browser_facto
     page = browser_factory(path)
     _go(page, 'insights')
     working = _download(page, tmp_path / 'working.html')
-    shared = _download(page, tmp_path / 'shared.html', choice='Weitergabe ohne Notizen')
+    shared = _download(page, tmp_path / 'shared.html', choice='Shared copy without notes')
     for saved in (working, shared):
         text = saved.read_text()
         deck = text.split('id="sf-deck"', 1)[1].split('id="sf-document"', 1)[0]
-        assert f'data-sf-slide="{DETAIL}" data-sf-deep-dive="Spitzen im Detail"' in deck
+        assert f'data-sf-slide="{DETAIL}" data-sf-deep-dive="Peaks in detail"' in deck
         assert f'data-sf-deep-dive-target="{DETAIL}"' in deck and f'data-sf-deep-dive-target="{SECOND}"' in deck
-        assert 'role="button"' not in deck and 'data-sf-runtime' not in deck and 'Doppelklick' not in deck
+        assert 'role="button"' not in deck and 'data-sf-runtime' not in deck and 'Double-click' not in deck
         _cli('validate', saved)
-    assert _json_script(working.read_text())['notes'][DETAIL] == 'Detailnotiz zum Deep Dive'
+    assert _json_script(working.read_text())['notes'][DETAIL] == 'Detail note for the deep dive'
     assert _json_script(shared.read_text())['notes'][DETAIL] == ''
     reopened = browser_factory(shared)
     _go(reopened, 'insights')
-    reopened.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
+    reopened.get_by_role('button', name='Details: Peaks in detail', exact=True).dblclick()
     expect(_overlay(reopened)).to_be_visible()
 
     # Helper: inspect, extract/replace, insert, reorder and new keep both attributes.
     report = json.loads(_cli('inspect', working).stdout)
     slides = {slide['id']: slide for slide in report['slides']}
-    assert slides[DETAIL]['deepDive'] == 'Spitzen im Detail' and slides[SECOND]['deepDive'] == 'Deep Dive 1'
+    assert slides[DETAIL]['deepDive'] == 'Peaks in detail' and slides[SECOND]['deepDive'] == 'Deep Dive 1'
     assert slides['insights']['deepDiveTargets'] == [
         {'id': 'insights-panel-2', 'target': DETAIL}, {'id': 'insights-panel-3', 'target': SECOND}]
     assert 'deepDive' not in slides['insights'] and 'deepDiveTargets' not in slides['outlook']
@@ -339,20 +339,20 @@ def test_handoff_reopen_and_helper_edits_keep_the_markup(tmp_path, browser_facto
     edited = tmp_path / 'edited.html'
     _cli('replace-slide', working, '--slide', DETAIL, '--fragment', fragment, '--output', edited)
     extra = tmp_path / 'extra.html'
-    extra.write_text('<section class="sf-slide" data-sf-slide="third-detail" data-sf-deep-dive="Drittes Detail"></section>')
+    extra.write_text('<section class="sf-slide" data-sf-slide="third-detail" data-sf-deep-dive="Third detail"></section>')
     _cli('insert-slide', edited, '--fragment', extra, '--output', edited)
     order = [slide['id'] for slide in json.loads(_cli('inspect', edited).stdout)['slides']]
     _cli('reorder', edited, '--order', ','.join(reversed(order)), '--output', edited)
     report = json.loads(_cli('inspect', edited).stdout)
     names = {slide['id']: slide.get('deepDive') for slide in report['slides']}
-    assert names[DETAIL] == 'Spitzen im Detail' and names['third-detail'] == 'Drittes Detail'
+    assert names[DETAIL] == 'Peaks in detail' and names['third-detail'] == 'Third detail'
     assert names[SECOND] == 'Deep Dive 4', 'default names count deep dives in the new order'
     assert '"valid": true' in _cli('validate', edited).stdout
     fresh = tmp_path / 'fresh.html'
-    _cli('new', '--template', PACKAGE / 'assets/mbb.html', '--output', fresh, '--title', 'Neu')
+    _cli('new', '--template', PACKAGE / 'assets/mbb.html', '--output', fresh, '--title', 'New')
     report = json.loads(_cli('inspect', fresh).stdout)
     assert [slide['id'] for slide in report['slides']][-1] == DETAIL
-    assert report['slides'][-1]['deepDive'] == 'Spitzen im Detail'
+    assert report['slides'][-1]['deepDive'] == 'Peaks in detail'
 
 
 @pytest.mark.parametrize('case', ['missing', 'not-deep-dive', 'nested', 'hidden'])
@@ -379,20 +379,20 @@ def test_validate_rejects_invalid_deep_dive_markup(tmp_path, case):
 def test_notes_panel_follows_open_deep_dive(tmp_path, browser_factory):
     page = browser_factory(_deck(tmp_path))
     _go(page, 'insights')
-    page.get_by_role('button', name='Referentennotizen', exact=True).click()
-    notes = page.get_by_role('textbox', name='Referentennotizen', exact=True)
-    expect(notes).to_have_text('Notiz zum Befund')
-    page.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
+    page.get_by_role('button', name='Speaker notes', exact=True).click()
+    notes = page.get_by_role('textbox', name='Speaker notes', exact=True)
+    expect(notes).to_have_text('Note on the findings')
+    page.get_by_role('button', name='Details: Peaks in detail', exact=True).dblclick()
     expect(_overlay(page)).to_be_visible()
-    expect(notes).to_have_text('Detailnotiz zum Deep Dive')
-    expect(page.locator('#sf-panel-slide')).to_have_text('Deep Dive · Spitzen im Detail')
+    expect(notes).to_have_text('Detail note for the deep dive')
+    expect(page.locator('#sf-panel-slide')).to_have_text('Deep Dive · Peaks in detail')
     # Readable above the backdrop; read-only while the overlay owns the keys (B, Escape).
     assert page.evaluate('''() => { const r = document.querySelector('#sf-notes').getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + 20, r.top + 10); return !!hit.closest('.sf-notes-panel'); }''')
     expect(notes).to_have_attribute('contenteditable', 'false')
     page.keyboard.press('Escape')
     expect(_overlay(page)).to_be_hidden()
-    expect(notes).to_have_text('Notiz zum Befund')
+    expect(notes).to_have_text('Note on the findings')
     expect(notes).to_have_attribute('contenteditable', 'true')
 
 
@@ -404,9 +404,9 @@ def test_presenter_reconnects_after_the_presentation_reloads(tmp_path, browser_f
     page.wait_for_timeout(300)
     _go(page, 'insights')
     expect(popup.locator('#slide')).to_have_value('insights', timeout=6000)
-    page.get_by_role('button', name='Details: Spitzen im Detail', exact=True).dblclick()
-    expect(popup.locator('#deep-dive')).to_contain_text('Deep Dive offen: Spitzen im Detail')
-    expect(popup.locator('#notes')).to_have_text('Detailnotiz zum Deep Dive')
+    page.get_by_role('button', name='Details: Peaks in detail', exact=True).dblclick()
+    expect(popup.locator('#deep-dive')).to_contain_text('Deep dive open: Peaks in detail')
+    expect(popup.locator('#notes')).to_have_text('Detail note for the deep dive')
     expect(popup.locator('#connection')).to_be_hidden()
     popup.keyboard.press('Escape')
     expect(_overlay(page)).to_be_hidden()

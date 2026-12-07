@@ -12,16 +12,16 @@ function startEditor(doc) {
     saveState.dataset.state = state;
     saveState.textContent =
       state === 'dirty'
-        ? 'Ungespeicherte Änderungen · HTML speichern'
+        ? 'Unsaved changes · Save HTML'
         : state === 'download'
-          ? 'HTML-Download gestartet · Neue Datei verwenden'
-          : 'Dateistand geöffnet';
+          ? 'HTML download started · Use the new file'
+          : 'File version open';
     saveState.title =
       state === 'download'
-        ? 'Der Download wurde gestartet; die ursprüngliche Datei wird nicht überschrieben. Für die Weiterarbeit die heruntergeladene HTML verwenden.'
+        ? 'The download has started; the original file is not overwritten. Keep working with the downloaded HTML.'
         : state === 'dirty'
-          ? 'Änderungen einschließlich eines Browserentwurfs gehören noch nicht zur geöffneten HTML-Datei. HTML speichern lädt den aktuellen Stand herunter.'
-          : 'Der Inhalt entspricht dem geöffneten Dateistand.';
+          ? 'Changes, including a browser draft, are not yet part of the open HTML file. Save HTML downloads the current version.'
+          : 'The content matches the open file.';
   }
   fileNotice(doc.recoveredDraft ? 'dirty' : 'file');
   const message = (text) => {
@@ -39,17 +39,15 @@ function startEditor(doc) {
   const player = document.createElement('div');
   player.id = 'sf-player-controls';
   player.dataset.sfTransient = '';
-  player.innerHTML = editorTool('fullscreen', 'Vollbild', 'fullscreen');
+  player.innerHTML = editorTool('fullscreen', 'Fullscreen', 'fullscreen');
   document.body.append(player);
   const returnChip = document.createElement('div');
   returnChip.id = 'sf-return-jump';
   returnChip.dataset.sfTransient = '';
   returnChip.hidden = true;
   returnChip.innerHTML =
-    '<button type="button" data-action="return-jump" title="Zurück zur Ausgangsfolie (B oder Rücktaste)" aria-keyshortcuts="B Backspace"></button>';
+    '<button type="button" data-action="return-jump" title="Back to the slide you came from (B or Backspace)" aria-keyshortcuts="B Backspace"></button>';
   document.body.append(returnChip);
-  // Audience-facing controls (return chip, deep-dive overlay) speak the deck's language (html lang).
-  const deckEnglish = () => /^en\b/i.test(document.documentElement.lang);
   const keyCap = () => {
     const key = document.createElement('kbd');
     key.textContent = 'B';
@@ -64,7 +62,7 @@ function startEditor(doc) {
   deepDive.setAttribute('role', 'dialog');
   deepDive.setAttribute('aria-modal', 'true');
   deepDive.innerHTML =
-    '<div class="sf-deep-dive-header"><span class="sf-deep-dive-name"></span><button type="button" aria-label="Deep Dive schließen" title="Deep Dive schließen (B oder Esc)" aria-keyshortcuts="B Escape">×</button></div><button type="button" class="sf-deep-dive-hint" tabindex="-1"></button><div class="sf-deep-dive-stage"></div>';
+    '<div class="sf-deep-dive-header"><span class="sf-deep-dive-name"></span><button type="button" aria-label="Close deep dive" title="Close deep dive (B or Esc)" aria-keyshortcuts="B Escape">×</button></div><button type="button" class="sf-deep-dive-hint" tabindex="-1"></button><div class="sf-deep-dive-stage"></div>';
   document.body.append(deepDive);
   let openDive = null;
   const viewStyle = document.createElement('style');
@@ -378,7 +376,7 @@ function startEditor(doc) {
     }
     get('#sf-counter').textContent = doc.isDeepDive(current)
       ? slideLabel(current)
-      : `Folie ${doc.slideNumber(current)} / ${storyCount()}`;
+      : `Slide ${doc.slideNumber(current)} / ${storyCount()}`;
     button('previous').disabled = doc.adjacent(index, -1, interaction.editing) < 0;
     button('next').disabled = doc.adjacent(index, 1, interaction.editing) < 0;
     historyButtons();
@@ -421,7 +419,7 @@ function startEditor(doc) {
     const item = thumbnailItems.get(id),
       slide = doc.slide(id);
     if (!item || !slide) return;
-    const frame = previews.frame(slide, `Vorschau ${item.getAttribute('aria-label')}`);
+    const frame = previews.frame(slide, `Preview ${item.getAttribute('aria-label')}`);
     item.querySelector('.sf-thumbnail-canvas').append(frame);
     thumbnailFrames.set(id, frame);
   }
@@ -458,7 +456,7 @@ function startEditor(doc) {
     if (item && entry)
       item.querySelector('.sf-thumbnail-caption').textContent = entry.deepDive
         ? `Deep Dive · ${entry.deepDive}`.slice(0, 64)
-        : `${doc.slideNumber(doc.slide(id))} · ${entry.hidden ? 'Ausgeblendet · ' : ''}${entry.title.slice(0, 52)}`;
+        : `${doc.slideNumber(doc.slide(id))} · ${entry.hidden ? 'Hidden · ' : ''}${entry.title.slice(0, 52)}`;
   }
   function clearThumbnailDrop() {
     thumbnailDrop?.entry.classList.remove('sf-drop-before', 'sf-drop-after');
@@ -565,7 +563,7 @@ function startEditor(doc) {
     if (valid && from >= 0 && target !== from) {
       beforeEdit();
       doc.moveSlide(id, target - from);
-      message(`Folie an Position ${target + 1} verschoben. Rückgängig ist möglich.`);
+      message(`Slide moved to position ${target + 1}. Undo is available.`);
     }
   });
   document.addEventListener('dragend', cancelThumbnailDrag);
@@ -599,12 +597,12 @@ function startEditor(doc) {
     const id = item.dataset.slide;
     if (doc.moveSlide(id, event.key === 'ArrowUp' ? -1 : 1)) {
       thumbnailItems.get(id)?.focus();
-      message(`Folie an Position ${doc.slideIndex(id) + 1} verschoben. Rückgängig ist möglich.`);
+      message(`Slide moved to position ${doc.slideIndex(id) + 1}. Undo is available.`);
     }
   });
   function renderVisibility() {
     const only = doc.visibleSlides().length === 1,
-      reason = 'Mindestens eine Folie muss sichtbar bleiben.';
+      reason = 'At least one slide must stay visible.';
     for (const [id, item] of thumbnailItems) {
       const i = doc.slideIndex(id),
         slide = doc.slide(id),
@@ -613,18 +611,18 @@ function startEditor(doc) {
         locked = !hidden && !dive && only;
       const [eye, remove] = item.nextElementSibling.children;
       const label = slideLabel(slide),
-        action = `${label} ${hidden ? 'einblenden' : 'ausblenden'}`,
-        outside = 'Deep Dives stehen immer außerhalb der Folienfolge.';
+        action = `${hidden ? 'Show' : 'Hide'} ${label}`,
+        outside = 'Deep dives always sit outside the slide sequence.';
       eye.innerHTML = editorIcon(hidden ? 'eye-off' : 'eye');
       eye.disabled = locked || dive;
       remove.disabled = locked;
       eye.setAttribute('aria-label', locked ? `${action}. ${reason}` : dive ? outside : action);
       eye.title = locked ? reason : dive ? outside : action;
-      remove.title = locked ? reason : `${label} löschen`;
-      remove.setAttribute('aria-label', `${label} löschen`);
-      item.setAttribute('aria-label', label + (hidden ? ' · ausgeblendet' : ''));
+      remove.title = locked ? reason : `Delete ${label}`;
+      remove.setAttribute('aria-label', `Delete ${label}`);
+      item.setAttribute('aria-label', label + (hidden ? ' · hidden' : ''));
       item.classList.toggle('sf-thumbnail-hidden', hidden || dive);
-      get('#sf-slide-choice').options[i].textContent = label + (hidden ? ' · ausgeblendet' : '');
+      get('#sf-slide-choice').options[i].textContent = label + (hidden ? ' · hidden' : '');
     }
   }
   function renderThumbnails() {
@@ -659,7 +657,7 @@ function startEditor(doc) {
           item = document.createElement('button');
         item.type = 'button';
         item.dataset.slide = id;
-        item.setAttribute('aria-label', `Folie ${position + 1}`);
+        item.setAttribute('aria-label', `Slide ${position + 1}`);
         const canvas = document.createElement('span');
         canvas.className = 'sf-thumbnail-canvas';
         const caption = document.createElement('span');
@@ -674,7 +672,7 @@ function startEditor(doc) {
         controls.className = 'sf-thumbnail-actions sf-edit-controls';
         const remove = document.createElement('button');
         remove.type = 'button';
-        remove.setAttribute('aria-label', `Folie ${position + 1} löschen`);
+        remove.setAttribute('aria-label', `Delete Slide ${position + 1}`);
         remove.textContent = '×';
         const eye = document.createElement('button');
         eye.type = 'button';
@@ -694,7 +692,7 @@ function startEditor(doc) {
         thumbnailObserver?.observe(item);
         const option = document.createElement('option');
         option.value = id;
-        option.textContent = `Folie ${position + 1}`;
+        option.textContent = `Slide ${position + 1}`;
         choice.append(option);
       });
       renderVisibility();
@@ -703,7 +701,7 @@ function startEditor(doc) {
       item.setAttribute('aria-current', String(doc.slideIndex(id) === index));
       item.draggable = interaction.editing;
       item.title = interaction.editing
-        ? 'Folie ziehen zum Verschieben · Esc bricht ab · Alt+↑/↓ per Tastatur'
+        ? 'Drag to move the slide · Esc cancels · Alt+↑/↓ from the keyboard'
         : '';
       if (interaction.editing) item.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
       else item.removeAttribute('aria-keyshortcuts');
@@ -750,7 +748,7 @@ function startEditor(doc) {
     if (!id) return;
     get('#sf-panel-slide').textContent = doc.isDeepDive(current)
       ? slideLabel(current)
-      : `Folie ${doc.slideNumber(current)} von ${storyCount()}`;
+      : `Slide ${doc.slideNumber(current)} of ${storyCount()}`;
     for (const field of [get('#sf-guidance'), get('#sf-notes')]) {
       if (document.activeElement !== field || field.dataset.slide !== id) {
         if (field.id === 'sf-notes')
@@ -808,7 +806,7 @@ function startEditor(doc) {
   function follow(id) {
     const position = doc.slideIndex(id);
     if (position < 0) {
-      error('Das Linkziel existiert nicht mehr.');
+      error('The link target no longer exists.');
       return false;
     }
     const origin = doc.slides()[index].dataset.sfSlide;
@@ -837,14 +835,11 @@ function startEditor(doc) {
       control = returnChip.firstElementChild;
     returnChip.hidden = !origin || interaction.editing;
     if (returnChip.hidden) return;
-    // The audience sees this chip: small, bottom right, in the deck's language, B as its key.
-    const english = deckEnglish(),
-      number = doc.slideNumber(doc.slide(origin));
-    control.textContent = english ? `↩ Back to slide ${number}` : `↩ Zurück zu Folie ${number}`;
+    // The audience sees this chip: small, bottom right, B as its key.
+    const number = doc.slideNumber(doc.slide(origin));
+    control.textContent = `↩ Back to slide ${number}`;
     control.append(keyCap());
-    control.title = english
-      ? 'Back to the slide you came from (B or Backspace)'
-      : 'Zurück zur Ausgangsfolie (B oder Rücktaste)';
+    control.title = 'Back to the slide you came from (B or Backspace)';
     positionPlayer();
   }
   function navigate(delta) {
@@ -854,7 +849,7 @@ function startEditor(doc) {
   function slideLabel(slide) {
     return doc.isDeepDive(slide)
       ? `Deep Dive · ${doc.deepDiveName(slide)}`
-      : `Folie ${doc.slideNumber(slide)}`;
+      : `Slide ${doc.slideNumber(slide)}`;
   }
   const storyCount = () => doc.slides().filter((slide) => !doc.isDeepDive(slide)).length;
   function preferVisible() {
@@ -876,7 +871,7 @@ function startEditor(doc) {
       [
         '#sf-font-preset',
         state.fontSize === null ? 'mixed' : String(state.fontSize),
-        state.fontSize === null ? 'Gemischt' : `${state.fontSize} pt`,
+        state.fontSize === null ? 'Mixed' : `${state.fontSize} pt`,
       ],
       ['#sf-font-family', state.fontFamily.split(',')[0].replace(/['"]/g, '').trim(), null],
     ]) {
@@ -929,7 +924,7 @@ function startEditor(doc) {
   palette.addEventListener('change', () => {
     beforeEdit();
     doc.run(
-      'Farbschema ändern',
+      'Change color scheme',
       [
         { kind: 'meta', path: ['colorScheme'] },
         { kind: 'meta', path: ['backgroundColor'] },
@@ -951,7 +946,7 @@ function startEditor(doc) {
   get('#sf-background').addEventListener('input', (event) => {
     if (!backgroundSession) {
       beforeEdit();
-      backgroundSession = doc.begin('Hintergrundfarbe ändern', [
+      backgroundSession = doc.begin('Change background color', [
         { kind: 'meta', path: ['backgroundColor'] },
       ]);
     }
@@ -973,7 +968,7 @@ function startEditor(doc) {
       pendingPanel = {
         id,
         key,
-        token: doc.begin('Notizen und Hinweise', [
+        token: doc.begin('Notes and comments', [
           { kind: 'meta', path: [key, id] },
           ...(key === 'notes' ? [{ kind: 'meta', path: ['notesFormat', id] }] : []),
         ]),
@@ -1029,7 +1024,7 @@ function startEditor(doc) {
   get('#sf-addressed').addEventListener('change', (event) => {
     beforeEdit();
     const id = hooks.currentSlide().dataset.sfSlide;
-    doc.run('Hinweisstatus ändern', [{ kind: 'meta', path: ['guidance', id] }], () => {
+    doc.run('Change comment status', [{ kind: 'meta', path: ['guidance', id] }], () => {
       doc.meta.guidance[id] = {
         ...doc.meta.guidance[id],
         text: get('#sf-guidance').value,
@@ -1082,16 +1077,16 @@ function startEditor(doc) {
       body = get('#sf-menu-body');
     body.replaceChildren();
     get('#sf-menu-label').textContent = {
-      link: 'Folienlink · Ziel wählen',
-      'link-target': 'Linkziel ändern',
-      shapes: 'Formen',
-      spacing: 'Zeilenabstand',
-      vertical: 'Vertikale Ausrichtung',
-      columns: 'Textspalten',
-      save: 'HTML speichern',
-      'text-color': 'Textfarbe',
-      fill: 'Füllfarbe',
-      border: 'Kantenfarbe',
+      link: 'Slide link · Choose target',
+      'link-target': 'Change link target',
+      shapes: 'Shapes',
+      spacing: 'Line spacing',
+      vertical: 'Vertical alignment',
+      columns: 'Text columns',
+      save: 'Save HTML',
+      'text-color': 'Text color',
+      fill: 'Fill color',
+      border: 'Border color',
     }[kind];
     function choice(label, callback, icon = null) {
       const control = document.createElement('button');
@@ -1119,13 +1114,13 @@ function startEditor(doc) {
         const control = choice(
           (entry?.deepDive
             ? label
-            : `${doc.slideNumber(slide)} · ${entry?.title || 'Folie'}`
+            : `${doc.slideNumber(slide)} · ${entry?.title || 'Slide'}`
           ).slice(0, 64),
           () => {
             try {
               if (kind === 'link') {
-                if (objects.insertLink(id)) message(`Folienlink auf ${label} eingefügt.`);
-              } else if (objects.setLinkTarget(id)) message(`Linkziel ist jetzt ${label}.`);
+                if (objects.insertLink(id)) message(`Slide link to ${label} inserted.`);
+              } else if (objects.setLinkTarget(id)) message(`Link target is now ${label}.`);
             } catch (failure) {
               error(failure.message);
             }
@@ -1136,7 +1131,7 @@ function startEditor(doc) {
       });
       if (!list.children.length) {
         const empty = document.createElement('p');
-        empty.textContent = 'Keine weitere Folie als Ziel vorhanden.';
+        empty.textContent = 'No other slide available as a target.';
         list.append(empty);
       }
       body.append(list);
@@ -1144,26 +1139,26 @@ function startEditor(doc) {
       const list = document.createElement('div');
       list.className = 'sf-menu-list';
       list.append(
-        choice('Arbeitsstand mit Notizen', () => download(false)),
-        choice('Weitergabe ohne Notizen', () => download(true)),
+        choice('Working copy with notes', () => download(false)),
+        choice('Shared copy without notes', () => download(true)),
       );
       const shared = list.lastElementChild,
         note = document.createElement('span');
       note.className = 'sf-choice-note';
-      note.textContent = 'Ohne Referentennotizen, Kommentare und Post-its';
-      shared.title = 'Weitergabe ohne Notizen: ohne Referentennotizen, Kommentare und Post-its';
+      note.textContent = 'Without speaker notes, comments and post-its';
+      shared.title = 'Shared copy without notes: without speaker notes, comments and post-its';
       shared.append(note);
       body.append(list);
     } else if (kind === 'shapes') {
       const grid = document.createElement('div');
       grid.className = 'sf-shape-grid';
       for (const [type, label] of [
-        ['rectangle', 'Rechteck'],
-        ['rounded-rectangle', 'Rechteck mit runden Ecken'],
-        ['arrow-left', 'Pfeil links'],
-        ['arrow-right', 'Pfeil rechts'],
+        ['rectangle', 'Rectangle'],
+        ['rounded-rectangle', 'Rounded rectangle'],
+        ['arrow-left', 'Left arrow'],
+        ['arrow-right', 'Right arrow'],
         ['oval', 'Oval'],
-        ['line', 'Linie'],
+        ['line', 'Line'],
       ])
         grid.append(choice(label, () => objects.insertShape(type), type));
       body.append(grid);
@@ -1171,21 +1166,21 @@ function startEditor(doc) {
       const values =
         kind === 'spacing'
           ? [
-              [1, '1,0'],
-              [1.15, '1,15'],
-              [1.5, '1,5'],
-              [2, '2,0'],
+              [1, '1.0'],
+              [1.15, '1.15'],
+              [1.5, '1.5'],
+              [2, '2.0'],
             ]
           : kind === 'vertical'
             ? [
-                ['start', 'Oben'],
-                ['center', 'Mitte'],
-                ['end', 'Unten'],
+                ['start', 'Top'],
+                ['center', 'Middle'],
+                ['end', 'Bottom'],
               ]
             : [
-                [1, 'Eine Spalte'],
-                [2, 'Zwei Spalten'],
-                [3, 'Drei Spalten'],
+                [1, 'One column'],
+                [2, 'Two columns'],
+                [3, 'Three columns'],
               ];
       const list = document.createElement('div');
       list.className = 'sf-menu-list';
@@ -1232,8 +1227,8 @@ function startEditor(doc) {
       const color = document.createElement('input');
       color.type = 'color';
       color.value = '#4267ff';
-      color.setAttribute('aria-label', 'Eigene Farbe');
-      color.title = 'Eigene Farbe';
+      color.setAttribute('aria-label', 'Custom color');
+      color.title = 'Custom color';
       color.addEventListener('input', () => apply(color.value, true));
       for (const name of ['change', 'blur'])
         color.addEventListener(name, () => {
@@ -1246,14 +1241,14 @@ function startEditor(doc) {
         pipette.type = 'button';
         pipette.className = 'sf-icon-button';
         pipette.innerHTML = editorIcon('pipette');
-        pipette.title = 'Textfarbe aufnehmen';
-        pipette.setAttribute('aria-label', 'Textfarbe aufnehmen');
+        pipette.title = 'Pick text color';
+        pipette.setAttribute('aria-label', 'Pick text color');
         pipette.addEventListener('click', () => textTools.pickColor());
         row.append(pipette);
       }
       if (kind !== 'text-color')
         row.append(
-          choice(kind === 'fill' ? 'Keine Füllung' : 'Keine Kante', () =>
+          choice(kind === 'fill' ? 'No fill' : 'No border', () =>
             apply(kind === 'fill' ? 'transparent' : 'none'),
           ),
         );
@@ -1314,13 +1309,13 @@ function startEditor(doc) {
       doc.settle(interaction.editing ? 'done' : 'command');
       interaction.setEditing(!interaction.editing);
       configureTriggers();
-      button('edit').textContent = interaction.editing ? 'Fertig' : 'Bearbeiten';
+      button('edit').textContent = interaction.editing ? 'Done' : 'Edit';
       if (!interaction.editing && panelMode === 'guidance') openPanel('guidance');
       if (!preferVisible()) renderSlides();
       message(
         interaction.editing
-          ? 'Bearbeitung aktiv. Änderungen bleiben zunächst im Browserentwurf.'
-          : 'Ansicht aktiv. HTML speichern lädt den aktuellen Stand als neue Datei herunter.',
+          ? 'Editing on. Changes stay in the browser draft for now.'
+          : 'View on. Save HTML downloads the current version as a new file.',
       );
     },
     thumbnails: () => {
@@ -1356,7 +1351,7 @@ function startEditor(doc) {
       slide.style.width = '1600px';
       slide.style.height = '900px';
       if (
-        doc.run('Leere Folie einfügen', [{ kind: 'slide', id }], () => {
+        doc.run('Insert blank slide', [{ kind: 'slide', id }], () => {
           current.after(slide);
           doc.meta.notes[id] = '';
           doc.meta.guidance[id] = { text: '', status: 'open' };
@@ -1406,7 +1401,7 @@ function startEditor(doc) {
     try {
       beforeEdit();
       html = doc.exportHtml({ share });
-      name = `${(doc.meta.title || 'Präsentation').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120)}${share ? ' (ohne Notizen)' : ''}.html`;
+      name = `${(doc.meta.title || 'Presentation').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120)}${share ? ' (without notes)' : ''}.html`;
     } catch (failure) {
       error(failure.message);
       return;
@@ -1453,16 +1448,16 @@ function startEditor(doc) {
     if (share) {
       message(
         file
-          ? `Weitergabe-Kopie ohne Notizen gespeichert: ${file}. Für die Weiterarbeit den Arbeitsstand mit Notizen speichern.`
-          : 'Weitergabe-Kopie ohne Notizen heruntergeladen. Für die Weiterarbeit den Arbeitsstand mit Notizen speichern.',
+          ? `Shared copy without notes saved: ${file}. To keep working, save the working copy with notes.`
+          : 'Shared copy without notes downloaded. To keep working, save the working copy with notes.',
       );
       return;
     }
     fileNotice('download');
     message(
       file
-        ? `Gespeichert: ${file}. Für die Weiterarbeit diese Datei verwenden.`
-        : 'HTML-Download gestartet. Für die Weiterarbeit die heruntergeladene Datei verwenden.',
+        ? `Saved: ${file}. Keep working with this file.`
+        : 'HTML download started. Keep working with the downloaded file.',
     );
   }
   chrome.addEventListener('pointerdown', (event) => {
@@ -1500,7 +1495,7 @@ function startEditor(doc) {
       if (doc.slideIndex(id) < 0) {
         if (link.hasAttribute('data-sf-link')) {
           event.preventDefault();
-          error('Das Linkziel existiert nicht mehr.');
+          error('The link target no longer exists.');
         }
         return;
       }
@@ -1522,7 +1517,7 @@ function startEditor(doc) {
   function openTrigger(trigger) {
     const slide = doc.deepDiveTarget(trigger);
     if (slide) openDeepDive(slide.dataset.sfSlide, trigger);
-    else error('Das Deep-Dive-Ziel dieser Fläche existiert nicht mehr.');
+    else error('The deep-dive target of this area no longer exists.');
   }
   doc.deck.addEventListener('dblclick', (event) => {
     const trigger = storyTrigger(event.target);
@@ -1570,24 +1565,11 @@ function startEditor(doc) {
         target = trigger && doc.deepDiveTarget(trigger);
       const name = target ? doc.deepDiveName(target) : null;
       runtimeValue(node, 'role', trigger ? 'button' : null);
-      const english = deckEnglish();
-      runtimeValue(
-        node,
-        'aria-label',
-        trigger ? `Details: ${name || (english ? 'target missing' : 'Ziel fehlt')}` : null,
-      );
+      runtimeValue(node, 'aria-label', trigger ? `Details: ${name || 'target missing'}` : null);
       runtimeValue(
         node,
         'title',
-        trigger
-          ? name
-            ? english
-              ? 'Double-click for details'
-              : 'Doppelklick für Details'
-            : english
-              ? 'Deep-dive target missing'
-              : 'Deep-Dive-Ziel fehlt'
-          : null,
+        trigger ? (name ? 'Double-click for details' : 'Deep-dive target missing') : null,
       );
       if (trigger) node.setAttribute('tabindex', '0');
       if (trigger) node.dataset.sfRuntimeDeepDive = name ? 'ready' : 'broken';
@@ -1597,7 +1579,7 @@ function startEditor(doc) {
   function openDeepDive(id, opener = null) {
     const slide = doc.slide(id);
     if (!doc.isDeepDive(slide)) {
-      error('Das Deep-Dive-Ziel existiert nicht mehr.');
+      error('The deep-dive target no longer exists.');
       return false;
     }
     closeDeepDive(false);
@@ -1606,13 +1588,12 @@ function startEditor(doc) {
       frame = previews.frame(slide, `Deep Dive ${name}`);
     deepDive.querySelector('.sf-deep-dive-stage').replaceChildren(frame);
     deepDive.querySelector('.sf-deep-dive-name').textContent = name;
-    const english = deckEnglish(),
-      close = deepDive.querySelector('.sf-deep-dive-header button'),
+    const close = deepDive.querySelector('.sf-deep-dive-header button'),
       hint = deepDive.querySelector('.sf-deep-dive-hint');
-    deepDive.setAttribute('aria-label', `${english ? 'Deep dive' : 'Deep Dive'}: ${name}`);
-    close.setAttribute('aria-label', english ? 'Close deep dive' : 'Deep Dive schließen');
-    close.title = english ? 'Close deep dive (B or Esc)' : 'Deep Dive schließen (B oder Esc)';
-    hint.replaceChildren(keyCap(), english ? 'Back' : 'Zurück');
+    deepDive.setAttribute('aria-label', `Deep dive: ${name}`);
+    close.setAttribute('aria-label', 'Close deep dive');
+    close.title = 'Close deep dive (B or Esc)';
+    hint.replaceChildren(keyCap(), 'Back');
     hint.title = close.title;
     deepDive.hidden = false;
     flushPanel();
@@ -1747,7 +1728,7 @@ function startEditor(doc) {
           for (const field of [get('#sf-guidance'), get('#sf-notes')]) field.dataset.slide = '';
         renderPanel();
       }
-      message('Änderungen im Browserentwurf. HTML speichern erstellt die vollständige Datei.');
+      message('Changes are in the browser draft. Save HTML creates the complete file.');
       presenter.sync(event);
     }
   });
@@ -1815,7 +1796,7 @@ function startEditor(doc) {
       return;
     }
     if (event.key === 'Escape' && document.fullscreenElement)
-      document.exitFullscreen().catch(() => error('Vollbild konnte nicht beendet werden.'));
+      document.exitFullscreen().catch(() => error('Could not exit fullscreen.'));
   });
   document.addEventListener('fullscreenchange', fit);
   const resizeObserver = new ResizeObserver(fit);
@@ -1843,7 +1824,7 @@ function startEditor(doc) {
   configureTriggers();
   if (initial >= 0 || !preferVisible()) renderSlides();
   if (initialDive) openDeepDive(initialDive);
-  message(doc.draftMessage || 'Bereit · eine vollständige Präsentation in einer HTML-Datei.');
+  message(doc.draftMessage || 'Ready · a complete presentation in one HTML file.');
   if (doc.storageWarning) error(doc.storageWarning);
   document.dispatchEvent(new CustomEvent('sf:ready', { detail: { deckId: doc.meta.deckId } }));
   view();
@@ -1874,10 +1855,10 @@ async function initializeSlideFactory() {
     failure.dataset.sfTransient = '';
     failure.className = 'sf-fatal';
     failure.setAttribute('role', 'alert');
-    failure.textContent = `SlideFactory konnte diese Datei nicht öffnen: ${sfDocument.error} Der ursprüngliche Quelltext wurde erhalten.`;
+    failure.textContent = `SlideFactory could not open this file: ${sfDocument.error} The original source was kept.`;
     const save = document.createElement('button');
     save.type = 'button';
-    save.textContent = 'HTML speichern';
+    save.textContent = 'Save HTML';
     save.disabled = true;
     failure.append(document.createElement('br'), save);
     document.body.append(failure);

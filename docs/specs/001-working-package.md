@@ -91,7 +91,7 @@ assets and immutable records before the head. Reject stale/legacy drafts visibly
 validate a detached complete recovery candidate before atomic admission. See
 [journal protocol](002-reference-migration.md#durable-drafts-and-one-authority).
 
-Fertig settles edits and leaves editing. HTML speichern offers a working copy
+Done settles edits and leaves editing. Save HTML offers a working copy
 and a share copy. The working copy settles input and valid
 previews, flushes prepared records where possible and downloads one checked HTML
 with actual originals/crops/theme/notes/guidance/editor. The share copy is the
@@ -137,7 +137,7 @@ Geometry commits on pointerup; Escape, pointercancel and lost capture cancel.
 Crop remains one preview across pan/handles/zoom until apply/valid settlement.
 
 Central settlement runs input before previews. Editing commands, navigation,
-Save, Fertig and owner pagehide commit accepted input and valid previews; history
+Save, Done and owner pagehide commit accepted input and valid previews; history
 commits input and cancels previews. Pagehide flushes prepared records synchronously
 without waiting for imports or constructing a deck snapshot. Closing the read-only
 presenter releases its projection without contributing document edits.
@@ -145,7 +145,7 @@ presenter releases its projection without contributing document edits.
 Async image tickets bind original slide/object identity, generation, lifecycle
 and request ownership; recheck after decode and settlement. Navigation alone does
 not redirect/reject a still-valid original target. Changed/detached/replaced targets,
-history, Fertig/pagehide and superseding requests reject before atomic mutation.
+history, Done/pagehide and superseding requests reject before atomic mutation.
 Render every thumbnail intersecting the sidebar viewport plus its 30px preload
 margin; bound live frames to that demand and release offscreen/hidden frames,
 including the no-observer fallback. Update affected captions/visuals rather than every entry.
@@ -158,7 +158,7 @@ interface contracts ✓; dependencies ✓. -->
 Two neutral independent layouts from the outset: reference-inspired consulting
 and editorial. No private content/fonts/assets are copied. The first design is
 one peer, not special-cased in runtime. Each supports at least dark/light and two
-accent combinations. Farbschema UI selects colors only; **no template UI picker**.
+accent combinations. Color scheme UI selects colors only; **no template UI picker**.
 Templates are chosen by their file paths in chat.
 
 Ready assets: `consulting.html`, `editorial.html`, `mbb.html` and their

@@ -19,8 +19,8 @@ def _select(field, start=0, end=None):
 
 
 def _notes(page):
-    page.get_by_role('button', name='Referentennotizen', exact=True).click()
-    return page.get_by_role('textbox', name='Referentennotizen', exact=True)
+    page.get_by_role('button', name='Speaker notes', exact=True).click()
+    return page.get_by_role('textbox', name='Speaker notes', exact=True)
 
 
 def test_shared_note_vectors_and_strict_python_validator(tmp_path, browser_factory):
@@ -45,23 +45,23 @@ def test_shared_note_vectors_and_strict_python_validator(tmp_path, browser_facto
 def test_rich_notes_all_consumers_and_real_handoff(tmp_path, browser_factory):
     page=browser_factory(_ready(tmp_path)); _edit(page); first=_slide_ids(page)[0]
     field=_notes(page); field.fill('Alpha beta gamma'); field.blur()
-    _select(field,0,5); page.get_by_role('button',name='Notizen fett',exact=True).click()
+    _select(field,0,5); page.get_by_role('button',name='Notes bold',exact=True).click()
     assert '<strong>Alpha</strong>' in _meta(page)['notesFormat'][first]['html']
-    _select(field,6,10); page.get_by_role('button',name='Notizen kursiv',exact=True).click()
-    _select(field,11,16); page.get_by_label('Notizschriftgröße',exact=True).select_option('24')
+    _select(field,6,10); page.get_by_role('button',name='Notes italic',exact=True).click()
+    _select(field,11,16); page.get_by_label('Notes font size',exact=True).select_option('24')
     pair=_meta(page)['notesFormat'][first]; assert pair['text']=='Alpha beta gamma'; assert 'font-size:24pt' in pair['html']
-    page.get_by_role('button',name='Rückgängig',exact=True).click(); assert '24pt' not in _meta(page)['notesFormat'][first]['html']
+    page.get_by_role('button',name='Undo',exact=True).click(); assert '24pt' not in _meta(page)['notesFormat'][first]['html']
     page.keyboard.press('Control+Shift+z')
     with page.expect_popup() as opened: _presenter_action(page)
-    popup=opened.value; note=popup.get_by_role('region',name='Referentennotizen',exact=True)
+    popup=opened.value; note=popup.get_by_role('region',name='Speaker notes',exact=True)
     expect(note).to_have_text('Alpha beta gamma'); expect(note.locator('strong')).to_have_text('Alpha'); _select(field)
     expect(popup.get_by_role('textbox').and_(popup.locator(':not(#end-time)'))).to_have_count(0)  # only the meeting-end time input
-    page.locator('#sf-note-tools').get_by_role('button',name='Nummerierte Liste',exact=True).click()
+    page.locator('#sf-note-tools').get_by_role('button',name='Numbered list',exact=True).click()
     page.wait_for_function("id=>JSON.parse(document.querySelector('#sf-document').textContent).notesFormat[id].html.includes('<ol>')",arg=first)
     expect(note.locator('ol')).to_have_count(1)
     field.press('Control+z'); page.wait_for_function("id=>!JSON.parse(document.querySelector('#sf-document').textContent).notesFormat[id].html.includes('<ol>')",arg=first)
     with popup.expect_event('close'):
-        _click_closing(popup.get_by_role('button',name='Referentenansicht schließen',exact=True))
+        _click_closing(popup.get_by_role('button',name='Close presenter view',exact=True))
     saved=_download(page,tmp_path/'rich-saved.html'); _cli('validate',saved)
     _cli('set-text',saved,'--element','qa-text','--text','Next agent edit')
     fresh=browser_factory(saved); assert _meta(fresh)['notesFormat'][first]==pair
@@ -70,17 +70,17 @@ def test_rich_notes_all_consumers_and_real_handoff(tmp_path, browser_factory):
 
 def test_immediate_notes_and_hostile_paste(tmp_path,browser_factory):
     page=browser_factory(_ready(tmp_path));ids=_slide_ids(page);field=_notes(page)
-    field.fill('Preserve format');field.blur();_select(field);page.get_by_role('button',name='Notizen fett',exact=True).click()
+    field.fill('Preserve format');field.blur();_select(field);page.get_by_role('button',name='Notes bold',exact=True).click()
     field.evaluate('''node=>{node.focus();const clipboardData=new DataTransfer();clipboardData.setData('text/html','<p onclick="alert(1)"><b>Safe</b><img src=x onerror=alert(1)><script>alert(1)</script></p>');node.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData}));}''')
     field.blur();value=_meta(page)['notesFormat'][ids[0]];assert 'script' not in value['html'];assert 'onclick' not in value['html'];assert '<strong>Safe</strong>' in value['html']
     saved=_download(page,tmp_path/'paste.html');_cli('validate',saved)
 
 
 def _print(page, notes=False):
-    page.get_by_role('button',name='Drucken/PDF',exact=True).click()
-    page.get_by_label('Inhalt',exact=True).select_option('notes' if notes else 'slides')
+    page.get_by_role('button',name='Print/PDF',exact=True).click()
+    page.get_by_label('Content',exact=True).select_option('notes' if notes else 'slides')
     with page.expect_popup() as opened:
-        page.get_by_role('button',name='Drucken',exact=True).click()
+        page.get_by_role('button',name='Print',exact=True).click()
     popup=opened.value
     expect(popup.locator('html')).to_have_attribute('data-sf-print-ready','true',timeout=20000)
     return popup
@@ -107,7 +107,7 @@ def test_actual_pdf_complete_slides_and_flowing_notes(tmp_path,browser_factory,d
         assert pages==len(_slide_ids(page)) if not notes else pages>len(_slide_ids(page))
         assert 'ASYNC_PRINT_WITNESS' in extracted
         assert 'Initial fixture guidance' not in extracted
-        assert 'HTML speichern' not in extracted
+        assert 'Save HTML' not in extracted
         if notes:assert 'LAST_NOTE_WITNESS' in extracted
         subprocess.run(['pdftoppm','-f','1','-singlefile','-scale-to','1600','-png',str(pdf),str(pdf.with_suffix(''))],check=True,capture_output=True)
         popup.close()
@@ -119,11 +119,11 @@ def test_print_failure_restores_hidden_slide_and_save_notice(tmp_path,browser_fa
     page=browser_factory(_ready(tmp_path));_edit(page);ids=_slide_ids(page)
     hidden=page.locator(f'[data-sf-slide="{ids[1]}"]');style=hidden.get_attribute('style');notice=page.locator('#sf-save-state').text_content()
     page.evaluate("""()=>document.addEventListener('sf:layout',event=>{if(event.detail.waitUntil&&event.detail.slideId!==document.querySelector('[data-sf-slide]').dataset.sfSlide)event.detail.waitUntil(Promise.reject(Error('Synthetic rejected layout')));})""")
-    page.get_by_role('button',name='Drucken/PDF',exact=True).click()
-    with page.expect_popup() as opened:page.get_by_role('button',name='Drucken',exact=True).click()
+    page.get_by_role('button',name='Print/PDF',exact=True).click()
+    with page.expect_popup() as opened:page.get_by_role('button',name='Print',exact=True).click()
     popup=opened.value
     expect(page.get_by_role('alert')).to_contain_text('Synthetic rejected layout')
-    expect(popup.get_by_role('alert')).to_contain_text('fehlgeschlagen')
+    expect(popup.get_by_role('alert')).to_contain_text('failed')
     assert hidden.get_attribute('style')==style;assert page.locator('#sf-save-state').text_content()==notice
 
 
@@ -131,8 +131,8 @@ def test_owner_format_refreshes_read_only_presenter_without_losing_next_input(tm
     page=browser_factory(_ready(tmp_path));_edit(page);first=_slide_ids(page)[0];field=_notes(page)
     field.fill('Alpha beta');field.blur()
     with page.expect_popup() as opened:_presenter_action(page)
-    popup=opened.value;note=popup.get_by_role('region',name='Referentennotizen',exact=True)
-    _select(field);page.get_by_role('button',name='Notizen fett',exact=True).click()
+    popup=opened.value;note=popup.get_by_role('region',name='Speaker notes',exact=True)
+    _select(field);page.get_by_role('button',name='Notes bold',exact=True).click()
     expect(note.locator('strong')).to_have_text('Alpha beta')
     field.press('End');field.press_sequentially('!');field.blur()
     assert '<strong>' in _meta(page)['notesFormat'][first]['html']
@@ -148,47 +148,47 @@ def test_slide_transactions_history_recovery_and_file_handoff(tmp_path,browser_f
     page.evaluate("window.qaUntouched=document.querySelectorAll('[data-sf-slide]')[1]")
     with page.expect_popup() as opened:_presenter_action(page)
     popup=opened.value
-    page.get_by_role('button',name='Folie 1',exact=True).press('Alt+ArrowDown')
+    page.get_by_role('button',name='Slide 1',exact=True).press('Alt+ArrowDown')
     assert _slide_ids(page)==[ids[1],ids[0],*ids[2:]]
-    expect(page.get_by_label('Folie auswählen',exact=True)).to_have_value(first)
-    expect(popup.get_by_label('Folie',exact=True)).to_have_value(first)
-    page.get_by_role('button',name='Folie 2 löschen',exact=True).click()
+    expect(page.get_by_label('Choose slide',exact=True)).to_have_value(first)
+    expect(popup.get_by_label('Slide',exact=True)).to_have_value(first)
+    page.get_by_role('button',name='Delete Slide 2',exact=True).click()
     assert first not in _slide_ids(page);assert first not in _meta(page)['notes'];assert first not in _meta(page)['notesFormat']
-    expect(popup.get_by_label('Folie',exact=True)).to_have_value(ids[2])
-    page.get_by_role('button',name='Rückgängig',exact=True).click()
+    expect(popup.get_by_label('Slide',exact=True)).to_have_value(ids[2])
+    page.get_by_role('button',name='Undo',exact=True).click()
     assert _meta(page)['notesFormat'][first]==meta['notesFormat'][first]
     assert _meta(page)['notesProvenance'][first]==meta['notesProvenance'][first]
-    page.get_by_role('button',name='Rückgängig',exact=True).click();assert _slide_ids(page)==ids
+    page.get_by_role('button',name='Undo',exact=True).click();assert _slide_ids(page)==ids
     page.keyboard.press('Control+Shift+z');page.keyboard.press('Control+Shift+z')
     assert page.evaluate("window.qaUntouched===document.querySelector('[data-sf-slide]')")
-    page.reload();expect(page.get_by_role('button',name='Bearbeiten',exact=True)).to_be_visible();assert first not in _slide_ids(page)
+    page.reload();expect(page.get_by_role('button',name='Edit',exact=True)).to_be_visible();assert first not in _slide_ids(page)
     saved=_download(page,tmp_path/'slides-saved.html');_cli('validate',saved);fresh=browser_factory(saved)
     assert _slide_ids(fresh)==[ids[1],*ids[2:]];assert _meta(fresh)['qaExtension']==meta['qaExtension']
     _edit(fresh)
-    while len(_slide_ids(fresh))>1:fresh.get_by_role('button',name='Folie 1 löschen',exact=True).click()
-    expect(fresh.get_by_role('button',name='Folie 1 löschen',exact=True)).to_be_disabled()
+    while len(_slide_ids(fresh))>1:fresh.get_by_role('button',name='Delete Slide 1',exact=True).click()
+    expect(fresh.get_by_role('button',name='Delete Slide 1',exact=True)).to_be_disabled()
 
 
 def test_reorder_is_anchor_only_and_checkpoint_restores_deleted_contribution(tmp_path,browser_factory):
     page=browser_factory(_ready(tmp_path));_edit(page);ids=_slide_ids(page)
     field=_notes(page);field.fill('Contribution before structure');field.blur()
-    page.get_by_role('button',name='Referentennotizen',exact=True).click()
-    page.get_by_role('button',name='Folie 1',exact=True).press('Alt+ArrowDown')
+    page.get_by_role('button',name='Speaker notes',exact=True).click()
+    page.get_by_role('button',name='Slide 1',exact=True).press('Alt+ArrowDown')
     page.wait_for_timeout(350)
     entries=page.evaluate("()=>Object.values(localStorage).map(raw=>{try{return JSON.parse(raw)}catch{return null}}).filter(value=>value?.changes)")
     scopes=[c for entry in entries for c in entry['changes'] if c['descriptor']['kind']=='slide-order']
     assert scopes and all(set(c['after'])=={'beforeId','afterId'} for c in scopes)
-    page.get_by_role('button',name='Folie 2 löschen',exact=True).click();assert ids[0] not in _slide_ids(page)
-    page.get_by_role('button',name='Rückgängig',exact=True).click();assert _slide_ids(page)==[ids[1],ids[0],*ids[2:]]
+    page.get_by_role('button',name='Delete Slide 2',exact=True).click();assert ids[0] not in _slide_ids(page)
+    page.get_by_role('button',name='Undo',exact=True).click();assert _slide_ids(page)==[ids[1],ids[0],*ids[2:]]
     for _ in range(65):
-        page.get_by_role('button',name='Folie 1',exact=True).press('Alt+ArrowDown')
-        page.get_by_role('button',name='Folie 2',exact=True).press('Alt+ArrowUp')
+        page.get_by_role('button',name='Slide 1',exact=True).press('Alt+ArrowDown')
+        page.get_by_role('button',name='Slide 2',exact=True).press('Alt+ArrowUp')
     # Checkpoints are built in idle-time chunks; wait for the condition, not a fixed delay.
     page.wait_for_function("Object.values(localStorage).some(raw=>{try{return JSON.parse(raw).checkpoint===true}catch{return false}})",timeout=10000)
     Path('/tmp/task003-slide-checkpoint.json').write_text(json.dumps(page.evaluate('Object.fromEntries(Object.entries(localStorage))'),indent=2))
     assert _slide_ids(page)==[ids[1],ids[0],*ids[2:]]
-    page.reload();expect(page.get_by_role('button',name='Bearbeiten',exact=True)).to_be_visible()
-    assert 'verworfen' not in page.get_by_role('status').text_content()
+    page.reload();expect(page.get_by_role('button',name='Edit',exact=True)).to_be_visible()
+    assert 'discarded' not in page.get_by_role('status').text_content()
     assert _meta(page)['notes'][ids[0]]=='Contribution before structure'
     assert _slide_ids(page)==[ids[1],ids[0],*ids[2:]]
 
@@ -196,18 +196,18 @@ def test_reorder_is_anchor_only_and_checkpoint_restores_deleted_contribution(tmp
 def test_print_dialog_ranges_notes_only_and_immediate_notes(tmp_path,browser_factory):
     page=browser_factory(_ready(tmp_path));ids=_slide_ids(page)
     field=_notes(page);field.fill('FIRST_NOTE_ONLY');field.blur()
-    page.get_by_label('Folie auswählen',exact=True).select_option(ids[1]);field.fill('EXCLUDED_SECOND');field.blur()
-    page.get_by_label('Folie auswählen',exact=True).select_option(ids[2]);field.fill('THIRD_NOTE_ONLY');field.blur()
-    expect(page.get_by_role('button',name='Bearbeiten',exact=True)).to_be_visible()
-    assert page.get_by_role('button',name='Notizen exportieren',exact=True).count()==0
-    page.get_by_role('button',name='Drucken/PDF',exact=True).click()
-    page.get_by_label('Inhalt',exact=True).select_option('only-notes')
-    ranges=page.get_by_label('Folien (leer = alle)',exact=True)
+    page.get_by_label('Choose slide',exact=True).select_option(ids[1]);field.fill('EXCLUDED_SECOND');field.blur()
+    page.get_by_label('Choose slide',exact=True).select_option(ids[2]);field.fill('THIRD_NOTE_ONLY');field.blur()
+    expect(page.get_by_role('button',name='Edit',exact=True)).to_be_visible()
+    assert page.get_by_role('button',name='Export notes',exact=True).count()==0
+    page.get_by_role('button',name='Print/PDF',exact=True).click()
+    page.get_by_label('Content',exact=True).select_option('only-notes')
+    ranges=page.get_by_label('Slides (empty = all)',exact=True)
     for invalid in ['0','4','2-1','1,x']:
-        ranges.fill(invalid);page.get_by_role('button',name='Drucken',exact=True).click();expect(page.locator('#sf-print-error')).not_to_be_empty()
+        ranges.fill(invalid);page.get_by_role('button',name='Print',exact=True).click();expect(page.locator('#sf-print-error')).not_to_be_empty()
         expect(page.get_by_role('dialog')).to_be_visible()
     ranges.fill('1,3-3')
-    with page.expect_popup() as opened:page.get_by_role('button',name='Drucken',exact=True).click()
+    with page.expect_popup() as opened:page.get_by_role('button',name='Print',exact=True).click()
     popup=opened.value;expect(popup.locator('html')).to_have_attribute('data-sf-print-ready','true')
     expect(popup.locator('iframe,img,svg')).to_have_count(0)
     expect(popup.locator('.sf-print-page')).to_have_count(2)
@@ -229,62 +229,62 @@ def test_print_retains_main_context_and_late_definition_resources(tmp_path,brows
 
 def test_sidebar_pointer_keyboard_overflow_and_resize_handles(tmp_path,browser_factory):
     page=browser_factory(_ready(tmp_path));_edit(page)
-    separator=page.get_by_role('separator',name='Breite der Folienübersicht',exact=True)
+    separator=page.get_by_role('separator',name='Slide overview width',exact=True)
     expect(separator).to_have_attribute('aria-valuenow','180');separator.focus();separator.press('Shift+ArrowRight');expect(separator).to_have_attribute('aria-valuenow','200')
     box=separator.bounding_box();page.mouse.move(box['x']+4,box['y']+20);page.mouse.down();page.mouse.move(box['x']+70,box['y']+20);separator.press('Escape');page.mouse.up();expect(separator).to_have_attribute('aria-valuenow','200')
     for width in [480,768,1280]:
         page.set_viewport_size({'width':width,'height':900})
         # The compact layout collapses the sidebar in the resize handler; let it run first.
         page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
-        if page.locator('.sf-thumbnails').is_hidden():page.get_by_role('button',name='Folienübersicht',exact=True).click()
+        if page.locator('.sf-thumbnails').is_hidden():page.get_by_role('button',name='Slide overview',exact=True).click()
         separator.focus();separator.press('End')
         assert page.locator('.sf-thumbnails').evaluate('node=>node.scrollWidth<=node.clientWidth')
         for canvas in page.locator('.sf-thumbnail-canvas').all():
             assert canvas.evaluate('node=>node.offsetWidth<=node.parentElement.clientWidth')
     page.set_viewport_size({'width':1280,'height':900});separator.press('Home')
     target=page.locator('[data-sf-id="qa-box"]');target.click();before=target.evaluate('node=>parseFloat(node.style.width)')
-    handle=page.get_by_role('button',name='Größe ändern rechts',exact=True);handle.focus();handle.press('Shift+ArrowRight')
+    handle=page.get_by_role('button',name='Resize right',exact=True);handle.focus();handle.press('Shift+ArrowRight')
     assert target.evaluate('node=>parseFloat(node.style.width)')==before+10
-    page.get_by_role('button',name='Rückgängig',exact=True).click();assert target.evaluate('node=>parseFloat(node.style.width)')==before
+    page.get_by_role('button',name='Undo',exact=True).click();assert target.evaluate('node=>parseFloat(node.style.width)')==before
     page.keyboard.press('Control+Shift+z');assert target.evaluate('node=>parseFloat(node.style.width)')==before+10
 
 
 
 def test_checkpoint_preserves_causal_order_and_rejects_corrupt_vector(tmp_path,browser_factory):
     page=browser_factory(_ready(tmp_path));_edit(page);ids=_slide_ids(page)
-    page.get_by_role('button',name='Folie 1',exact=True).press('Alt+ArrowDown')
-    page.get_by_role('button',name='Folie 3',exact=True).press('Alt+ArrowUp')
-    page.get_by_role('button',name='Folie 3',exact=True).press('Alt+ArrowUp')
+    page.get_by_role('button',name='Slide 1',exact=True).press('Alt+ArrowDown')
+    page.get_by_role('button',name='Slide 3',exact=True).press('Alt+ArrowUp')
+    page.get_by_role('button',name='Slide 3',exact=True).press('Alt+ArrowUp')
     order=[ids[1],ids[0],ids[2]];assert _slide_ids(page)==order
     field=_notes(page)
     for index in range(126):field.fill(f'Checkpoint note {index}');field.blur()
     page.wait_for_timeout(850)
     checkpoint=page.evaluate("()=>Object.values(localStorage).map(raw=>{try{return JSON.parse(raw)}catch{return {}}}).find(entry=>entry.checkpoint)")
     assert checkpoint['slideOrder']==order
-    page.reload();expect(page.get_by_role('button',name='Bearbeiten',exact=True)).to_be_visible();assert _slide_ids(page)==order
+    page.reload();expect(page.get_by_role('button',name='Edit',exact=True)).to_be_visible();assert _slide_ids(page)==order
     page.evaluate("""()=>{for(const [key,raw] of Object.entries(localStorage)){let entry;try{entry=JSON.parse(raw)}catch{continue}if(entry.checkpoint){entry.slideOrder=[entry.slideOrder[0],entry.slideOrder[0],entry.slideOrder[2]];localStorage.setItem(key,JSON.stringify(entry));}}}""")
-    page.reload();expect(page.get_by_role('status')).to_contain_text('verworfen');assert _slide_ids(page)==ids
+    page.reload();expect(page.get_by_role('status')).to_contain_text('discarded');assert _slide_ids(page)==ids
 
 
 def test_compact_toolbar_lists_alignment_and_background_handoff(tmp_path,browser_factory):
     page=browser_factory(_ready(tmp_path));_edit(page)
-    expect(page.get_by_role('button',name='Referentenansicht',exact=True)).to_be_hidden()
-    assert page.get_by_role('button',name='Wiederholen',exact=True).count()==0
-    assert page.get_by_role('button',name='Text bearbeiten',exact=True).count()==0
-    assert page.get_by_role('button',name='Bild einfügen',exact=True).locator('svg').count()==1
-    expect(page.get_by_role('button',name='Kommentare',exact=True)).to_be_visible()
+    expect(page.get_by_role('button',name='Presenter view',exact=True)).to_be_hidden()
+    assert page.get_by_role('button',name='Redo',exact=True).count()==0
+    assert page.get_by_role('button',name='Edit text',exact=True).count()==0
+    assert page.get_by_role('button',name='Insert image',exact=True).locator('svg').count()==1
+    expect(page.get_by_role('button',name='Comments',exact=True)).to_be_visible()
     text=page.locator('[data-sf-id="qa-text"]');text.click()
-    page.get_by_role('button',name='Rechtsbündig',exact=True).click();expect(text).to_have_css('text-align','right')
-    page.get_by_role('button',name='Aufzählung',exact=True).click();expect(text.locator('ul')).to_have_count(1)
+    page.get_by_role('button',name='Align right',exact=True).click();expect(text).to_have_css('text-align','right')
+    page.get_by_role('button',name='Bullets',exact=True).click();expect(text.locator('ul')).to_have_count(1)
     page.keyboard.press('Control+z');expect(text.locator('ul')).to_have_count(0)
     page.keyboard.press('Control+Shift+z');expect(text.locator('ul')).to_have_count(1)
-    color=page.get_by_label('Hintergrundfarbe',exact=True)
+    color=page.get_by_label('Background color',exact=True)
     color.evaluate("node=>{node.value='#13579b';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));}")
     assert _meta(page)['backgroundColor']=='#13579b'
     popup=_print(page);expect(popup.frame_locator('iframe').first.locator('.sf-slide')).to_have_css('background-color','rgb(19, 87, 155)');popup.close()
     saved=_download(page,tmp_path/'custom-background.html');_cli('validate',saved);fresh=browser_factory(saved);assert _meta(fresh)['backgroundColor']=='#13579b'
-    _edit(fresh);fresh.get_by_label('Farbschema',exact=True).select_option('indigo-light');assert 'backgroundColor' not in _meta(fresh)
-    fresh.get_by_role('button',name='Rückgängig',exact=True).click();assert _meta(fresh)['backgroundColor']=='#13579b'
+    _edit(fresh);fresh.get_by_label('Color scheme',exact=True).select_option('indigo-light');assert 'backgroundColor' not in _meta(fresh)
+    fresh.get_by_role('button',name='Undo',exact=True).click();assert _meta(fresh)['backgroundColor']=='#13579b'
     _cli('scheme',saved,'--id','indigo-light');assert 'backgroundColor' not in _json_script_for_test(saved)
 
 
@@ -308,7 +308,7 @@ def test_text_lists_promote_valid_root_preserve_tag_styles_and_handoff(tmp_path,
     text = page.locator('[data-sf-id="qa-text"]')
     appearance = "node=>{const s=getComputedStyle(node),r=node.getBoundingClientRect();return {font:s.fontFamily,size:s.fontSize,weight:s.fontWeight,line:s.lineHeight,color:s.color,margin:s.margin,padding:s.padding,transform:s.transform,rect:[r.x,r.y,r.width,r.height]};}"
     before = text.evaluate(appearance)
-    text.click(); page.get_by_role('button', name='Aufzählung', exact=True).click()
+    text.click(); page.get_by_role('button', name='Bullets', exact=True).click()
     expect(text.locator('ul > li')).to_have_count(1)
     assert text.evaluate('node=>node.tagName') == 'DIV'
     assert text.evaluate(appearance) == before
@@ -319,9 +319,9 @@ def test_text_lists_promote_valid_root_preserve_tag_styles_and_handoff(tmp_path,
     expect(text.locator('li')).to_have_count(2)
     page.keyboard.press('Control+z'); expect(text.locator('li')).to_have_count(1)
     page.keyboard.press('Control+Shift+z'); expect(text.locator('li')).to_have_count(2)
-    _select(text); page.get_by_role('button', name='Nummerierte Liste', exact=True).click()
+    _select(text); page.get_by_role('button', name='Numbered list', exact=True).click()
     expect(text.locator('ol > li')).to_have_count(2)
-    page.get_by_role('button', name='Nummerierte Liste', exact=True).click(); expect(text.locator('ol')).to_have_count(0)
+    page.get_by_role('button', name='Numbered list', exact=True).click(); expect(text.locator('ol')).to_have_count(0)
     page.keyboard.press('Control+z'); expect(text.locator('ol > li')).to_have_count(2)
     saved = _download(page, tmp_path / f'list-{tag}.html'); _cli('validate', saved)
     assert '<div id="qa-parent"' + sibling in saved.read_text()
@@ -337,18 +337,18 @@ def test_overlapping_prints_restore_hidden_slide_and_accept_en_dash(tmp_path, br
     attributes = "node=>['style','data-sf-runtime-original-style','data-sf-runtime-preview'].map(name=>node.getAttribute(name))"
     original = hidden.evaluate(attributes)
     page.evaluate("""()=>{window.qaPreparations=0;document.addEventListener('sf:layout',event=>{if(event.detail.waitUntil){const call=++window.qaPreparations;event.detail.waitUntil(new Promise(resolve=>setTimeout(resolve,call===1?350:600)));}});}""")
-    page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-    page.get_by_label('Folien (leer = alle)', exact=True).fill('2')
-    with page.expect_popup() as first: page.get_by_role('button', name='Drucken', exact=True).click()
+    page.get_by_role('button', name='Print/PDF', exact=True).click()
+    page.get_by_label('Slides (empty = all)', exact=True).fill('2')
+    with page.expect_popup() as first: page.get_by_role('button', name='Print', exact=True).click()
     page.wait_for_function('window.qaPreparations===1')
-    page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-    page.get_by_label('Folien (leer = alle)', exact=True).fill('2–3')
-    with page.expect_popup() as second: page.get_by_role('button', name='Drucken', exact=True).click()
+    page.get_by_role('button', name='Print/PDF', exact=True).click()
+    page.get_by_label('Slides (empty = all)', exact=True).fill('2–3')
+    with page.expect_popup() as second: page.get_by_role('button', name='Print', exact=True).click()
     popup = second.value
     expect(popup.locator('html')).to_have_attribute('data-sf-print-ready', 'true', timeout=15000)
     assert first.value.is_closed()
     assert hidden.evaluate(attributes) == original
-    page.get_by_label('Folie auswählen', exact=True).select_option(ids[1])
+    page.get_by_label('Choose slide', exact=True).select_option(ids[1])
     expect(hidden).to_be_visible(); expect(hidden).to_have_css('visibility', 'visible')
     assert popup.locator('.sf-print-page').count() == 2
 
@@ -357,10 +357,10 @@ def test_print_timeout_restores_hidden_slide(tmp_path, browser_factory):
     page = browser_factory(_ready(tmp_path)); ids = _slide_ids(page)
     hidden = page.locator(f'[data-sf-slide="{ids[1]}"]'); original = hidden.get_attribute('style')
     page.evaluate("""()=>document.addEventListener('sf:layout',event=>{if(event.detail.waitUntil)event.detail.waitUntil(new Promise(()=>{}));})""")
-    page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-    page.get_by_label('Folien (leer = alle)', exact=True).fill('2')
-    with page.expect_popup() as opened: page.get_by_role('button', name='Drucken', exact=True).click()
-    expect(opened.value.get_by_role('alert')).to_contain_text('10 Sekunden', timeout=15000)
-    expect(page.get_by_role('alert')).to_contain_text('10 Sekunden')
+    page.get_by_role('button', name='Print/PDF', exact=True).click()
+    page.get_by_label('Slides (empty = all)', exact=True).fill('2')
+    with page.expect_popup() as opened: page.get_by_role('button', name='Print', exact=True).click()
+    expect(opened.value.get_by_role('alert')).to_contain_text('10 seconds', timeout=15000)
+    expect(page.get_by_role('alert')).to_contain_text('10 seconds')
     assert hidden.get_attribute('style') == original
     assert hidden.get_attribute('data-sf-runtime-preview') is None

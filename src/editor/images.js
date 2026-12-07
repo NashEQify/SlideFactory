@@ -71,11 +71,11 @@ function createImages(doc, hooks) {
   }
   async function decodeFile(file) {
     if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
-      throw Error('Bitte eine PNG-, JPEG- oder WebP-Datei wählen.');
+      throw Error('Please choose a PNG, JPEG or WebP file.');
     const src = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(Error('Die Bilddatei konnte nicht gelesen werden.'));
+      reader.onerror = () => reject(Error('The image file could not be read.'));
       reader.readAsDataURL(file);
     });
     const image = new Image();
@@ -83,15 +83,14 @@ function createImages(doc, hooks) {
     try {
       await image.decode();
     } catch {
-      throw Error('Die Bilddatei konnte nicht als Bild geöffnet werden.');
+      throw Error('The image file could not be opened as an image.');
     }
-    if (!image.naturalWidth || !image.naturalHeight)
-      throw Error('Das Bild hat keine gültige Größe.');
+    if (!image.naturalWidth || !image.naturalHeight) throw Error('The image has no valid size.');
     return {
       src,
       width: image.naturalWidth,
       height: image.naturalHeight,
-      name: file.name || 'Eingefügtes Bild',
+      name: file.name || 'Inserted image',
     };
   }
   async function importFile(file, replace = null, point = null) {
@@ -106,26 +105,26 @@ function createImages(doc, hooks) {
       localPoint = localDelta(slide, point.x - rect.left, point.y - rect.top, true);
     }
     try {
-      hooks.message('Bild wird eingebettet …');
+      hooks.message('Embedding image …');
       const original = await decodeFile(file);
       if (!hooks.interaction.editing || !doc.accepts(ticket))
         throw Error(
-          'Bildimport abgebrochen: Das ursprüngliche Ziel wurde geändert oder ist nicht mehr verfügbar.',
+          'Image import canceled: the original target was changed or is no longer available.',
         );
       hooks.beforeEdit?.();
       if (!doc.accepts(ticket))
-        throw Error('Bildimport abgebrochen: Das ursprüngliche Ziel wurde inzwischen geändert.');
+        throw Error('Image import canceled: the original target has changed in the meantime.');
       const targetSlide = doc.slide(slideId),
         target = replaceId ? doc.object(replaceId) : null;
       if (!targetSlide || (replaceId && target?.dataset.sfKind !== 'image'))
-        throw Error('Das ursprüngliche Bildziel fehlt.');
+        throw Error('The original image target is missing.');
       doc.asset(original.src, original);
       const id = replaceId || `image-${doc.freshId()}`;
       let element = target;
       const scopes = target
         ? [{ kind: 'image', id }]
         : [{ kind: 'placement', id, slideId, parentId: slideId, beforeId: null }];
-      const changed = doc.run(target ? 'Bild ersetzen' : 'Bild einfügen', scopes, () => {
+      const changed = doc.run(target ? 'Replace image' : 'Insert image', scopes, () => {
         if (!element) {
           element = document.createElement('div');
           element.dataset.sfId = id;
@@ -156,7 +155,7 @@ function createImages(doc, hooks) {
       if (!changed) return;
       hooks.interaction.configure(element);
       if (hooks.currentSlide() === targetSlide) hooks.interaction.select(element, true);
-      hooks.message('Bild eingebettet. Bitte HTML speichern für die gemeinsame Weiterarbeit.');
+      hooks.message('Image embedded. Please save HTML to keep working on it together.');
     } catch (error) {
       hooks.error(error.message);
     }
@@ -167,7 +166,7 @@ function createImages(doc, hooks) {
     hooks.interaction.stopText();
     cropSession = {
       element,
-      token: doc.begin('Bild zuschneiden', [{ kind: 'image', id: element.dataset.sfId }], {
+      token: doc.begin('Crop image', [{ kind: 'image', id: element.dataset.sfId }], {
         mode: 'preview',
       }),
       initialCrop: readCrop(element),

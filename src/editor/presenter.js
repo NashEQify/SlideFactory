@@ -95,7 +95,7 @@ function createPresenter(doc, previews, owner) {
     id: entry.id,
     hidden: entry.hidden || !!entry.deepDive,
     title: `${entry.deepDive ? 'Deep Dive' : doc.slideNumber(doc.slides()[index])} · ${String(
-      entry.deepDive || entry.title || 'Folie',
+      entry.deepDive || entry.title || 'Slide',
     )
       .trim()
       .slice(0, 70)}`,
@@ -277,13 +277,13 @@ function createPresenter(doc, previews, owner) {
   async function fullscreen() {
     try {
       if (!document.documentElement.requestFullscreen)
-        throw Error('Vollbild ist in diesem Browser nicht verfügbar.');
+        throw Error('Fullscreen is not available in this browser.');
       window.focus();
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-      feedback(document.fullscreenElement ? 'Vollbild aktiv.' : 'Vollbild beendet.');
+      feedback(document.fullscreenElement ? 'Fullscreen on.' : 'Fullscreen off.');
     } catch {
-      feedback('Vollbild konnte nicht geöffnet werden. Die Präsentation bleibt verfügbar.', true);
+      feedback('Fullscreen could not be opened. The presentation stays available.', true);
     }
   }
   // After a reload of this page an open popup asks again; adopt it if this window opened it.
@@ -391,7 +391,7 @@ function createPresenter(doc, previews, owner) {
       if (!connected) return;
       connected = false;
       get('connection').hidden = false;
-      get('connection').textContent = 'Verbindung zur Präsentation beendet.';
+      get('connection').textContent = 'Connection to the presentation ended.';
       document.querySelectorAll('button:not(#close),select').forEach((node) => {
         node.disabled = true;
       });
@@ -426,7 +426,7 @@ function createPresenter(doc, previews, owner) {
       get('pause').disabled = !value.running;
       get('stop').disabled = value.state === 'stopped';
       get('timer-state').textContent =
-        { running: 'läuft', paused: 'pausiert', stopped: 'gestoppt' }[value.state] || '';
+        { running: 'running', paused: 'paused', stopped: 'stopped' }[value.state] || '';
       get('timer-state').dataset.state = value.state;
       if (document.activeElement !== get('end-time')) get('end-time').value = value.endTime || '';
       renderClock();
@@ -451,8 +451,8 @@ function createPresenter(doc, previews, owner) {
       const left = (end - now) / 1000;
       node.textContent =
         left >= 0
-          ? `noch ${hours(Math.ceil(left))} bis ${value}`
-          : `+${hours(-left)} über ${value}`;
+          ? `${hours(Math.ceil(left))} left until ${value}`
+          : `+${hours(-left)} past ${value}`;
       node.dataset.state = left < 0 ? 'over' : left <= 600 ? 'soon' : 'ok';
     }
     function renderClock() {
@@ -465,7 +465,7 @@ function createPresenter(doc, previews, owner) {
       get('timer').textContent = formatTime(elapsed);
       get('timer').dataset.running = String(value.running);
       get('slide-time').textContent =
-        `Folie ${formatTime(slide)}${value.duration ? ` / ${formatTime(value.duration)}` : ''}`;
+        `Slide ${formatTime(slide)}${value.duration ? ` / ${formatTime(value.duration)}` : ''}`;
       get('slide-time').dataset.over = String(!!value.duration && slide > value.duration);
       const pace = value.pace;
       get('pace').hidden = !pace;
@@ -477,11 +477,11 @@ function createPresenter(doc, previews, owner) {
         plan = pace.before + Math.min(pace.markTime + (pace.onMark ? extra : 0), pace.markDuration),
         delta = done - plan;
       get('target').textContent =
-        `${pace.label || 'Gesamt'} ${formatTime(done)} / Plan ${formatTime(plan)}${pace.budget ? ` · ${pace.label ? 'Budget' : 'Ziel'} ${formatTime(pace.budget)}` : ''}`;
+        `${pace.label || 'Total'} ${formatTime(done)} / Plan ${formatTime(plan)}${pace.budget ? ` · ${pace.label ? 'Budget' : 'Target'} ${formatTime(pace.budget)}` : ''}`;
       get('pace').textContent =
         Math.abs(delta) < 1
-          ? 'im Plan'
-          : `${delta > 0 ? '+' : '−'}${formatTime(Math.abs(delta))} ${delta > 0 ? 'hinter' : 'vor'} Plan`;
+          ? 'on plan'
+          : `${delta > 0 ? '+' : '−'}${formatTime(Math.abs(delta))} ${delta > 0 ? 'behind' : 'ahead of'} plan`;
       get('pace').dataset.state = Math.abs(delta) < 1 ? 'on' : delta > 0 ? 'behind' : 'ahead';
     }
     function option(entry) {
@@ -517,7 +517,7 @@ function createPresenter(doc, previews, owner) {
       const patch = message.state,
         select = get('slide');
       state = { ...state, ...patch };
-      get('connection').textContent = 'Mit Präsentation verbunden.';
+      get('connection').textContent = 'Connected to the presentation.';
       get('connection').hidden = true;
       if (message.inventory) {
         state.slides = message.inventory;
@@ -537,9 +537,7 @@ function createPresenter(doc, previews, owner) {
       get('previous').disabled = !state.previousId;
       get('next').disabled = !state.nextId;
       get('deep-dive').hidden = !state.deepDive;
-      get('deep-dive-name').textContent = state.deepDive
-        ? `Deep Dive offen: ${state.deepDive}`
-        : '';
+      get('deep-dive-name').textContent = state.deepDive ? `Deep dive open: ${state.deepDive}` : '';
       if ('notesHtml' in patch) get('notes').innerHTML = state.notesHtml;
       let refit = false;
       (message.views || []).forEach((source, index) => {
@@ -631,11 +629,14 @@ function createPresenter(doc, previews, owner) {
       else if (connected && performance.now() - heard > 1500) {
         if (performance.now() - heard > 3000) {
           get('connection').hidden = false;
-          get('connection').textContent = 'Verbindung wird wiederhergestellt …';
+          get('connection').textContent = 'Reconnecting …';
         }
         if (performance.now() - asked > 1000) {
           asked = performance.now();
-          window.opener.postMessage({ ...config, type: 'command', command: 'ping', payload: {} }, '*');
+          window.opener.postMessage(
+            { ...config, type: 'command', command: 'ping', payload: {} },
+            '*',
+          );
         }
       }
     }, 250);
@@ -656,9 +657,7 @@ function createPresenter(doc, previews, owner) {
     ticker = null;
     const popup = window.open('', '_blank');
     if (!popup) {
-      owner.error(
-        'Referentenansicht wurde vom Browser blockiert. Bitte Popups für diese Datei erlauben.',
-      );
+      owner.error('The browser blocked the presenter view. Please allow pop-ups for this file.');
       return;
     }
     const channel = { window: popup, session: doc.freshId(), views: [], state: null };
@@ -674,7 +673,7 @@ function createPresenter(doc, previews, owner) {
       session: channel.session,
     });
     popup.document.write(
-      `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>SlideFactory · Referentenansicht</title><style>${document.getElementById('sf-editor-styles').textContent}</style><style>
+      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>SlideFactory · Presenter view</title><style>${document.getElementById('sf-editor-styles').textContent}</style><style>
 html,body{margin:0;background:#152028;color:#e4ecec;font:14px/1.5 Arial,sans-serif}
 body{padding:12px}
 *{box-sizing:border-box}
@@ -708,7 +707,7 @@ iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transfo
 #pace[data-state="behind"]{color:#ff595e}
 #pace[data-state="on"]{color:#e4ecec}
 #notes{margin-top:12px;min-height:120px;max-height:none;border:0;padding:12px;overflow:visible}
-#notes:empty::before{content:'Keine Referentennotizen';color:#b8c9ca}
+#notes:empty::before{content:'No speaker notes';color:#b8c9ca}
 #connection{margin-top:8px}
 #deep-dive{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 48px 8px 0;padding:6px 10px;border:1px solid #86dbcb;border-radius:4px;background:#1c2b34}
 #deep-dive-name{font-weight:700;color:#86dbcb}
@@ -717,9 +716,9 @@ iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transfo
 #timer{font-size:22px}
 #wall-clock{font-size:16px}
 }
-</style></head><body><button id="close" type="button" aria-label="Referentenansicht schließen" title="Referentenansicht schließen (Esc)">×</button>
-<div id="deep-dive" role="status" hidden><span id="deep-dive-name"></span><button id="deep-dive-close" type="button">Deep Dive schließen</button></div><div class="previews"><section aria-label="Aktuelle Folie"><div class="preview"><iframe id="current-preview" title="Aktuelle Folie" sandbox="allow-same-origin" tabindex="-1"></iframe></div><nav class="navigation" aria-label="Foliennavigation"><button id="previous" aria-label="Vorherige Folie">‹</button><select id="slide" aria-label="Folie"></select><button id="next" aria-label="Nächste Folie">›</button></nav></section><section aria-label="Nächste Folie"><div class="preview"><iframe id="next-preview" title="Nächste Folie" sandbox="allow-same-origin" tabindex="-1"></iframe></div><div class="timing"><output id="timer" role="timer" aria-label="Verstrichene Zeit">00:00</output><button id="start" aria-label="Start" title="Timer starten">▶</button><button id="pause" aria-label="Pause" title="Timer pausieren">Ⅱ</button><button id="stop" aria-label="Stopp" title="Timer anhalten und alle Zeiten zurücksetzen">■</button><span id="timer-state"></span><time id="wall-clock" aria-label="Uhrzeit"></time><span class="end"><label for="end-time">Ende</label><input id="end-time" type="time" aria-label="Zieluhrzeit"><button id="end-clear" aria-label="Zieluhrzeit löschen" title="Zieluhrzeit löschen" hidden>×</button><strong id="countdown" hidden></strong></span><strong id="pace" aria-label="Abweichung vom Zeitplan" hidden></strong><span id="slide-time" aria-label="Zeit auf dieser Folie"></span><span id="target" aria-label="Zeit gegenüber Plan"></span></div></section></div>
-<div id="notes" class="sf-note-input" role="region" aria-label="Referentennotizen" tabindex="0"></div><div id="connection" role="status">Verbindung wird hergestellt …</div><script>(${popupRuntime.toString()})(${config});</scr` +
+</style></head><body><button id="close" type="button" aria-label="Close presenter view" title="Close presenter view (Esc)">×</button>
+<div id="deep-dive" role="status" hidden><span id="deep-dive-name"></span><button id="deep-dive-close" type="button">Close deep dive</button></div><div class="previews"><section aria-label="Current slide"><div class="preview"><iframe id="current-preview" title="Current slide" sandbox="allow-same-origin" tabindex="-1"></iframe></div><nav class="navigation" aria-label="Slide navigation"><button id="previous" aria-label="Previous slide">‹</button><select id="slide" aria-label="Slide"></select><button id="next" aria-label="Next slide">›</button></nav></section><section aria-label="Next slide"><div class="preview"><iframe id="next-preview" title="Next slide" sandbox="allow-same-origin" tabindex="-1"></iframe></div><div class="timing"><output id="timer" role="timer" aria-label="Elapsed time">00:00</output><button id="start" aria-label="Start" title="Start timer">▶</button><button id="pause" aria-label="Pause" title="Pause timer">Ⅱ</button><button id="stop" aria-label="Stop" title="Stop the timer and reset all times">■</button><span id="timer-state"></span><time id="wall-clock" aria-label="Time of day"></time><span class="end"><label for="end-time">End</label><input id="end-time" type="time" aria-label="End time"><button id="end-clear" aria-label="Clear end time" title="Clear end time" hidden>×</button><strong id="countdown" hidden></strong></span><strong id="pace" aria-label="Deviation from schedule" hidden></strong><span id="slide-time" aria-label="Time on this slide"></span><span id="target" aria-label="Time against plan"></span></div></section></div>
+<div id="notes" class="sf-note-input" role="region" aria-label="Speaker notes" tabindex="0"></div><div id="connection" role="status">Connecting …</div><script>(${popupRuntime.toString()})(${config});</scr` +
         'ipt></body></html>',
     );
     popup.document.close();

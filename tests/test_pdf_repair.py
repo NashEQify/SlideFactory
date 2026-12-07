@@ -60,7 +60,7 @@ def _pdf(page, name, *, notes=False, expected_pages=None):
     assert abs(width - expected[0]) < 1 and abs(height - expected[1]) < 1
     if expected_pages is not None: assert pages == expected_pages
     text = subprocess.check_output(['pdftotext', '-layout', str(path), '-'], text=True)
-    assert 'EXCLUDED_GUIDANCE' not in text and 'HTML speichern' not in text
+    assert 'EXCLUDED_GUIDANCE' not in text and 'Save HTML' not in text
     return path, pages, text
 
 
@@ -88,7 +88,7 @@ def test_offline_pdf_handoff_geometry_images_and_notes(tmp_path, browser_factory
     expect(page.locator('.sf-toolbar [data-action=postits]')).to_have_count(1)
     expect(page.locator('#sf-player-controls [data-action=postits]')).to_have_count(0)
     expect(page.locator('#sf-player-controls button')).to_have_count(1)
-    page.get_by_role('button', name='Bearbeiten', exact=True).click()
+    page.get_by_role('button', name='Edit', exact=True).click()
     page.locator('[data-sf-id=proof-title]').click()
     page.evaluate("window.qaNativeRun=true")
     native, _, text = _pdf(page, 'native-direct', expected_pages=2)
@@ -97,15 +97,15 @@ def test_offline_pdf_handoff_geometry_images_and_notes(tmp_path, browser_factory
     page.evaluate('window.qaNativeRun=false')
     _image_proof(native)
     page.keyboard.press('Control+p'); expect(page.locator('#sf-print-dialog')).to_be_visible()
-    page.get_by_role('button', name='Abbrechen', exact=True).click()
+    page.get_by_role('button', name='Cancel', exact=True).click()
     before = page.locator('#sf-document').text_content()
     # Suppress owner animation frames only after initialization; native resources stay real.
     page.evaluate("window.requestAnimationFrame=()=>0;window.print=()=>{}")
     for mode in ['slides', 'notes', 'only-notes']:
-        page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-        page.get_by_label('Inhalt', exact=True).select_option(mode)
+        page.get_by_role('button', name='Print/PDF', exact=True).click()
+        page.get_by_label('Content', exact=True).select_option(mode)
         page.locator('#sf-print-range').fill('1-2' if mode != 'only-notes' else '2')
-        with page.expect_popup() as opened: page.get_by_role('button', name='Drucken', exact=True).click()
+        with page.expect_popup() as opened: page.get_by_role('button', name='Print', exact=True).click()
         popup = opened.value
         expect(popup.locator('html')).to_have_attribute('data-sf-print-ready', 'true', timeout=8000)
         pdf, count, text = _pdf(popup, mode, notes=mode != 'slides', expected_pages=2 if mode == 'slides' else 1 if mode == 'only-notes' else None)
@@ -124,10 +124,10 @@ def test_failed_image_stops_print_and_restores_owner(tmp_path, browser_factory):
     page = browser_factory(_fixture(tmp_path)); page.context.set_offline(True)
     page.evaluate("document.querySelector('[data-sf-slide=proof-two]').insertAdjacentHTML('beforeend','<img src=\"data:image/png;base64,broken\">')")
     before = page.locator('[data-sf-slide=proof-two]').get_attribute('style')
-    page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-    with page.expect_popup() as opened: page.get_by_role('button', name='Drucken', exact=True).click()
+    page.get_by_role('button', name='Print/PDF', exact=True).click()
+    with page.expect_popup() as opened: page.get_by_role('button', name='Print', exact=True).click()
     popup = opened.value
-    expect(popup.get_by_role('alert')).to_contain_text('Bilder der Folie 2')
+    expect(popup.get_by_role('alert')).to_contain_text('Images for Slide 2')
     assert popup.locator('html').get_attribute('data-sf-print-ready') is None
     assert page.locator('[data-sf-slide=proof-two]').get_attribute('style') == before
     assert page.locator('[data-sf-runtime-preview]').count() == 0
@@ -137,8 +137,8 @@ def test_native_print_during_hidden_slide_preparation(tmp_path, browser_factory)
     page = browser_factory(_fixture(tmp_path)); page.context.set_offline(True)
     hidden = page.locator('[data-sf-slide=proof-two]'); original = hidden.get_attribute('style')
     page.evaluate("document.addEventListener('sf:layout',event=>{if(event.detail.waitUntil && event.detail.slideId==='proof-two')event.detail.waitUntil(new Promise(resolve=>window.qaReleaseLayout=resolve));})")
-    page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-    with page.expect_popup() as opened: page.get_by_role('button', name='Drucken', exact=True).click()
+    page.get_by_role('button', name='Print/PDF', exact=True).click()
+    with page.expect_popup() as opened: page.get_by_role('button', name='Print', exact=True).click()
     popup = opened.value
     page.wait_for_function('typeof window.qaReleaseLayout === "function"')
     assert 'left: -100000px' in hidden.get_attribute('style')
@@ -154,8 +154,8 @@ def test_native_print_during_hidden_slide_preparation(tmp_path, browser_factory)
 
     # Inject lifecycle boundaries to cover a preparation starting after beforeprint.
     page.evaluate("delete window.qaReleaseLayout;window.dispatchEvent(new Event('beforeprint'))")
-    page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-    with page.expect_popup() as opened: page.get_by_role('button', name='Drucken', exact=True).click()
+    page.get_by_role('button', name='Print/PDF', exact=True).click()
+    with page.expect_popup() as opened: page.get_by_role('button', name='Print', exact=True).click()
     popup = opened.value
     page.wait_for_function('typeof window.qaReleaseLayout === "function"')
     assert 'left: -100000px' not in hidden.get_attribute('style')
@@ -201,13 +201,13 @@ def test_slow_projected_frame_progress_cancel_and_error(tmp_path, browser_factor
 
     def begin(mode):
         page.evaluate("mode=>{qaFrameMode=mode;qaHeld=[];}", mode)
-        page.get_by_role('button', name='Drucken/PDF', exact=True).click()
-        with page.expect_popup() as opened: page.get_by_role('button', name='Drucken', exact=True).click()
+        page.get_by_role('button', name='Print/PDF', exact=True).click()
+        with page.expect_popup() as opened: page.get_by_role('button', name='Print', exact=True).click()
         return opened.value
 
     popup = begin('slow')
-    expect(popup.get_by_role('status')).to_contain_text('1 / 2 Folien bereit.')
-    expect(popup.get_by_role('status')).to_contain_text('Das Laden dauert länger', timeout=15000)
+    expect(popup.get_by_role('status')).to_contain_text('1 / 2 slides ready.')
+    expect(popup.get_by_role('status')).to_contain_text('Loading is taking longer', timeout=15000)
     assert popup.locator('iframe').count() == 2
     assert popup.locator('html').get_attribute('data-sf-print-ready') is None
     expect(popup.locator('html')).to_have_attribute('data-sf-print-ready', 'true', timeout=35000)
@@ -218,7 +218,7 @@ def test_slow_projected_frame_progress_cancel_and_error(tmp_path, browser_factor
 
     popup = begin('cancel')
     page.wait_for_function('qaHeld.length===1')
-    _click_closing(popup.get_by_role('button', name='Abbrechen', exact=True))
+    _click_closing(popup.get_by_role('button', name='Cancel', exact=True))
     page.wait_for_function('qaLongTimers.size===0')
     assert popup.is_closed()
     page.evaluate('qaHeld.forEach(run=>run())')
@@ -226,12 +226,12 @@ def test_slow_projected_frame_progress_cancel_and_error(tmp_path, browser_factor
     expect(page.get_by_role('alert')).to_be_hidden()
 
     popup = begin('error')
-    expect(popup.get_by_role('alert')).to_contain_text('Bilder der Folie 2: Injected projection decode failure')
+    expect(popup.get_by_role('alert')).to_contain_text('Images for Slide 2: Injected projection decode failure')
     assert page.evaluate('qaLongTimers.size') == 0
     assert popup.locator('html').get_attribute('data-sf-print-ready') is None
     page.evaluate('qaHeld.forEach(run=>run())')
     assert page.evaluate('qaPrintCalls') == 1
     with popup.expect_event('close'):
-        _click_closing(popup.get_by_role('button', name='Schließen', exact=True))
+        _click_closing(popup.get_by_role('button', name='Close', exact=True))
     assert page.locator('#sf-document').text_content() == before
     assert page.locator('[data-sf-runtime-preview]').count() == 0

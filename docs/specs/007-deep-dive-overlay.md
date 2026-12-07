@@ -33,7 +33,7 @@ instead of opening anything.
 
 Deep-dive slides stay out of the storyline exactly like hidden slides in view
 and fullscreen mode: PageDown/PageUp/arrows, Home/End, the pager count
-(`Folie x / y`), presenter next-slide preview, parts and timing skip them. In edit
+(`Slide x / y`), presenter next-slide preview, parts and timing skip them. In edit
 mode they are reachable like hidden slides, so they are edited like any slide.
 The slide sidebar marks them `Deep Dive · <name>` instead of a storyline number.
 Opening a deck at a deep-dive slide's hash in view mode shows its first trigger's
@@ -42,7 +42,7 @@ slide, or the first storyline slide when it has none, with the overlay open.
 ## Overlay
 
 In view and fullscreen mode each trigger shows a zoom-in cursor and the hint
-`Doppelklick für Details` (`title`), is focusable (`tabindex="0"`,
+`Double-click for details` (`title`), is focusable (`tabindex="0"`,
 `role="button"`, accessible name `Details: <name>`), and opens its deep dive on
 double-click or Enter/Space. Edit mode keeps double-click for text and image
 editing and adds no trigger behavior.
@@ -53,7 +53,7 @@ The overlay:
 - shows a faithful, non-editable render of the deep-dive slide (design CSS,
   embedded fonts, current color scheme and background) scaled to fit the stage
   with a visible margin, plus a header with the deep dive's name and a close
-  button `×` (`Deep Dive schließen`);
+  button `×` (`Close deep dive`);
 - closes on B, on Esc (where the browser delivers it), the close button, the
   small back hint below the slide's bottom-right corner, or a click
   outside the rendered slide; focus returns to the trigger;
@@ -67,21 +67,21 @@ closes it.
 
 ## Presenter view
 
-Opening an overlay in the presentation window shows `Deep Dive offen: <name>` in
+Opening an overlay in the presentation window shows `Deep dive open: <name>` in
 the presenter view, puts the deep dive in the current-slide preview and its
-speaker notes in the notes area. The presenter view offers `Deep Dive schließen`;
+speaker notes in the notes area. The presenter view offers `Close deep dive`;
 closing from either window closes it in both and returns both to the main
 slide. Timers keep running against the main slide.
 
 ## Print and handoff
 
-The `Folien`, `Folien mit Notizen` and `Nur Notizen` modes print the selected
+The `Slides`, `Slides with notes below` and `Notes only` modes print the selected
 storyline slides first, then an appendix with the deep dives named by triggers
 or slide links on those slides, in deck order, each once. A slide range counts
 storyline slides only. Deep dives keep their authored composition; the printed
 page adds nothing over the slide. Native browser printing follows the same order.
 
-`HTML speichern` → *Weitergabe ohne Notizen* keeps deep-dive slides and triggers
+`Save HTML` → *Shared copy without notes* keeps deep-dive slides and triggers
 and strips their notes and comments like any slide.
 
 ## Helper

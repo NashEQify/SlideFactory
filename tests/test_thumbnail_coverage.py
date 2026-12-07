@@ -39,7 +39,7 @@ def test_complete_thumbnail_viewport_and_scroll_recovery(
     assert_thumbnail_coverage(page)
     page.locator("#sf-slide-choice").select_option("extra-19")
     assert_thumbnail_coverage(page)
-    toggle = page.get_by_role("button", name="Folienübersicht", exact=True)
+    toggle = page.get_by_role("button", name="Slide overview", exact=True)
     toggle.click()
     expect(panel.locator("iframe")).to_have_count(0)
     toggle.click()

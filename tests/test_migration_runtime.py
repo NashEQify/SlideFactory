@@ -140,7 +140,7 @@ def _edit_text(page, value):
 
 
 def _close_panel(page):
-    close = page.get_by_role("button", name="Schließen", exact=True)
+    close = page.get_by_role("button", name="Close", exact=True)
     if close.count() and close.is_visible():
         close.click()
 
@@ -204,7 +204,7 @@ def _assert_complete_original(page, data_url):
 
 
 def _presenter(page):
-    assert page.get_by_role("button", name="Referentenansicht", exact=True).count() == 1, "RED: presenter consumer control missing"
+    assert page.get_by_role("button", name="Presenter view", exact=True).count() == 1, "RED: presenter consumer control missing"
     with page.expect_popup() as opened:
         _presenter_action(page)
     popup = opened.value
@@ -224,7 +224,7 @@ def test_flow_and_inline_movement(tmp_path, browser_factory, layout):
     original_rect = _rect(target)
     sibling_rect = _rect(sibling)
     target.click()
-    _drag(page, page.get_by_label("Objekt verschieben", exact=True), 44, 21)
+    _drag(page, page.get_by_label("Move object", exact=True), 44, 21)
     moved = _authored(target)
     moved_rect = _rect(target)
     assert moved_rect["x"] - original_rect["x"] == pytest.approx(44, abs=2)
@@ -244,9 +244,9 @@ def test_flow_and_inline_movement(tmp_path, browser_factory, layout):
         page.keyboard.press("Escape")  # a text click places the caret; return to object selection
     page.keyboard.press("ArrowRight")
     assert _rect(target)["x"] > moved_rect["x"]
-    page.get_by_role("button", name="Rückgängig", exact=True).click()
+    page.get_by_role("button", name="Undo", exact=True).click()
     assert _authored(target) == moved
-    page.get_by_role("button", name="Rückgängig", exact=True).click()
+    page.get_by_role("button", name="Undo", exact=True).click()
     assert _authored(target) == original
     page.keyboard.press('Control+Shift+z')
     assert _authored(target) == moved
@@ -274,7 +274,7 @@ def test_flow_inline_resize_history(tmp_path, browser_factory, layout):
     original = _authored(target)
     rect = _rect(target)
     target.click()
-    resize = page.get_by_role("button", name="Größe ändern unten rechts", exact=True)
+    resize = page.get_by_role("button", name="Resize bottom right", exact=True)
     _drag(page, resize, 35, 19)
     resized = _authored(target)
     assert _rect(target)["width"] > rect["width"] + 10
@@ -282,10 +282,10 @@ def test_flow_inline_resize_history(tmp_path, browser_factory, layout):
     assert resized["transform"] == original["transform"]
     if layout == "inline":
         assert resized["display"] == "inline-block"
-    page.get_by_role("button", name="Rückgängig", exact=True).click()
+    page.get_by_role("button", name="Undo", exact=True).click()
     assert _authored(target) == original
     target.click()
-    grip = _rect(page.get_by_label("Objekt verschieben", exact=True))
+    grip = _rect(page.get_by_label("Move object", exact=True))
     x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
     page.mouse.move(x, y)
     page.mouse.down()
@@ -307,13 +307,13 @@ def test_compact_original_source_draft(tmp_path, browser_factory, images):
     _edit_text(page, "Migration draft contribution")
     target = _object(page, "migration-image")
     target.click()
-    _drag(page, page.get_by_label("Objekt verschieben", exact=True), 31, 16)
+    _drag(page, page.get_by_label("Move object", exact=True), 31, 16)
     frame = _frame(target)
     image_frames = page.locator(f'#sf-deck [data-sf-slide="{first}"] [data-sf-kind="image"]')
     baseline_count = image_frames.count()
     for count in (baseline_count + 1, baseline_count + 2):
-        page.get_by_role("button", name="Bild einfügen", exact=True).click()
-        page.get_by_label("Bilddatei auswählen", exact=True).set_input_files(images["png"])
+        page.get_by_role("button", name="Insert image", exact=True).click()
+        page.get_by_label("Choose image file", exact=True).set_input_files(images["png"])
         expect(image_frames).to_have_count(count)
     _notes_guidance(page, "Draft notes remain canonical", "Draft guidance remains separate")
     _close_panel(page)
@@ -370,9 +370,9 @@ def test_corrupt_or_missing_draft_ref(tmp_path, browser_factory):
     _edit_text(page, "Migration draft contribution")
     image = _object(page, "migration-image")
     image.click()
-    page.get_by_role("button", name="Bild zuschneiden", exact=True).click()
-    page.get_by_role("slider", name="Bildausschnitt", exact=True).press("ArrowRight")
-    page.get_by_role("button", name="Übernehmen", exact=True).click()
+    page.get_by_role("button", name="Crop image", exact=True).click()
+    page.get_by_role("slider", name="Image crop", exact=True).press("ArrowRight")
+    page.get_by_role("button", name="Apply", exact=True).click()
     _draft_flushed(page)
     _draft(page)
     page.wait_for_function("""() => Object.values(localStorage).some(raw => {
@@ -404,8 +404,8 @@ def test_new_original_quota_fallback(tmp_path, browser_factory, images):
     page = browser_factory(path, storage_fault=True)
     _edit(page)
     _edit_text(page, "Full file remains available after quota")
-    page.get_by_role("button", name="Bild einfügen", exact=True).click()
-    page.get_by_label("Bilddatei auswählen", exact=True).set_input_files(images["png"])
+    page.get_by_role("button", name="Insert image", exact=True).click()
+    page.get_by_label("Choose image file", exact=True).set_input_files(images["png"])
     inserted = page.locator(f'#sf-deck [data-sf-slide="{first}"] [data-sf-kind="image"]')
     expect(inserted).to_have_count(2)
     _notes_guidance(page, "Quota fallback note", "Quota fallback guidance")
@@ -427,25 +427,25 @@ def test_presenter_lifecycle(tmp_path, browser_factory):
     page = browser_factory(path)
     popup = _presenter(page)
     ids = _slide_ids(page)
-    current_preview = popup.frame_locator('iframe[title="Aktuelle Folie"]')
-    next_preview = popup.frame_locator('iframe[title="Nächste Folie"]')
+    current_preview = popup.frame_locator('iframe[title="Current slide"]')
+    next_preview = popup.frame_locator('iframe[title="Next slide"]')
     expect(current_preview.locator(f'[data-sf-slide="{first}"]')).to_be_visible()
     expect(next_preview.locator(f'[data-sf-slide="{ids[1]}"]')).to_be_visible()
     assert page.locator('#sf-deck [data-sf-id="migration-flow"]').count() == 1
-    notes = popup.get_by_role("region", name="Referentennotizen", exact=True)
+    notes = popup.get_by_role("region", name="Speaker notes", exact=True)
     expect(notes).to_have_text("Original normalized speaker notes")
-    page.get_by_role("button", name="Referentennotizen", exact=True).click()
-    owner_notes = page.get_by_role("textbox", name="Referentennotizen", exact=True)
+    page.get_by_role("button", name="Speaker notes", exact=True).click()
+    owner_notes = page.get_by_role("textbox", name="Speaker notes", exact=True)
     owner_notes.fill("Presenter canonical contribution")
     owner_notes.blur()
     page.wait_for_function("document.querySelector('#sf-document').textContent.includes('Presenter canonical contribution')")
-    popup.get_by_role("button", name="Nächste Folie", exact=True).click()
+    popup.get_by_role("button", name="Next slide", exact=True).click()
     expect(page.locator(f'#sf-deck > [data-sf-slide="{ids[1]}"]')).to_be_visible()
     popup.close()
     reopened = _presenter(page)
-    expect(reopened.frame_locator('iframe[title="Aktuelle Folie"]').locator(f'[data-sf-slide="{ids[1]}"]')).to_be_visible()
-    reopened.get_by_role("button", name="Vorherige Folie", exact=True).click()
-    expect(reopened.get_by_role("region", name="Referentennotizen", exact=True)).to_have_text("Presenter canonical contribution")
+    expect(reopened.frame_locator('iframe[title="Current slide"]').locator(f'[data-sf-slide="{ids[1]}"]')).to_be_visible()
+    reopened.get_by_role("button", name="Previous slide", exact=True).click()
+    expect(reopened.get_by_role("region", name="Speaker notes", exact=True)).to_have_text("Presenter canonical contribution")
     timer = reopened.get_by_role("timer")
     page.clock.install()
     reopened.get_by_role("button", name="Start", exact=True).click()
@@ -458,12 +458,12 @@ def test_presenter_lifecycle(tmp_path, browser_factory):
     paused = timer.text_content()
     page.clock.fast_forward(3000)
     expect(timer).to_have_text(paused)
-    reopened.get_by_role("button", name="Stopp", exact=True).click()
+    reopened.get_by_role("button", name="Stop", exact=True).click()
     expect(timer).to_have_text(initial)
     # A normal presenter tab leaves its owner in the background. Model the
     # user's tab switch before testing the owner's native fullscreen gesture.
     page.bring_to_front()
-    page.get_by_role("button", name="Vollbild", exact=True).click()
+    page.get_by_role("button", name="Fullscreen", exact=True).click()
     page.wait_for_function("document.fullscreenElement!==null")
     page.keyboard.press("Escape")
     page.wait_for_function("document.fullscreenElement===null")
@@ -484,11 +484,11 @@ def test_unrelated_presenter_command_rejection(tmp_path, browser_factory):
       Storage.prototype.setItem=function(key,value){
         window.migrationStorageWrites.push({key,value});return set.call(this,key,value);
       };}""")
-    popup.get_by_role("button", name="Nächste Folie", exact=True).click()
-    expect(popup.get_by_label("Folie", exact=True)).not_to_have_value(first)
+    popup.get_by_role("button", name="Next slide", exact=True).click()
+    expect(popup.get_by_label("Slide", exact=True)).not_to_have_value(first)
     command = next(value for value in page.evaluate("window.migrationMessages") if value.get('command') == 'navigate')
-    popup.get_by_role("button", name="Vorherige Folie", exact=True).click()
-    expect(popup.get_by_label("Folie", exact=True)).to_have_value(first)
+    popup.get_by_role("button", name="Previous slide", exact=True).click()
+    expect(popup.get_by_label("Slide", exact=True)).to_have_value(first)
     protected = _meta(page)
     fields = list(_identity_fields(command))
     assert any(re.search("session|token", key, re.I) for key, _ in fields)
@@ -523,10 +523,10 @@ def test_rich_note_baseline_guard(tmp_path, browser_factory):
     expect(popup.locator("strong").filter(has_text="Original normalized")).to_be_visible()
     assert not popup.evaluate("window.migrationExecutableNote===true")
     assert popup.locator('[onerror],[onclick],img[src="broken-note-image"]').count() == 0
-    notes = popup.get_by_role("region", name="Referentennotizen", exact=True)
+    notes = popup.get_by_role("region", name="Speaker notes", exact=True)
     expect(notes).to_have_text(baseline)
-    page.get_by_role("button", name="Referentennotizen", exact=True).click()
-    owner_notes = page.get_by_role("textbox", name="Referentennotizen", exact=True)
+    page.get_by_role("button", name="Speaker notes", exact=True).click()
+    owner_notes = page.get_by_role("textbox", name="Speaker notes", exact=True)
     owner_notes.fill("Canonical edited speaker notes")
     owner_notes.blur()
     page.wait_for_function("document.querySelector('#sf-document').textContent.includes('Canonical edited speaker notes')")
@@ -534,7 +534,7 @@ def test_rich_note_baseline_guard(tmp_path, browser_factory):
     assert _meta(page)["notesProvenance"][first] == {"html": markup, "text": baseline}
     popup.close()
     reopened = _presenter(page)
-    expect(reopened.get_by_role("region", name="Referentennotizen", exact=True)).to_have_text("Canonical edited speaker notes")
+    expect(reopened.get_by_role("region", name="Speaker notes", exact=True)).to_have_text("Canonical edited speaker notes")
     expect(reopened.locator("strong").filter(has_text="Original normalized")).to_have_count(0)
     saved = _download(page, tmp_path / "rich-note-edited.html")
     _cli("validate", saved)
@@ -554,7 +554,7 @@ def test_complete_file_handoff(tmp_path, browser_factory, template):
     _close_panel(page)
     flow = _object(page, "migration-flow")
     flow.click()
-    _drag(page, page.get_by_label("Objekt verschieben", exact=True), 24, 13)
+    _drag(page, page.get_by_label("Move object", exact=True), 24, 13)
     state = _authored(flow)
     saved = _download(page, tmp_path / f"{template}-human.html")
     serialized = saved.read_text()
@@ -588,13 +588,13 @@ def test_view_event_lifecycle(tmp_path, browser_factory):
     page = browser_factory(path)
     page.evaluate("""() => {window.migrationViews=[];
       document.addEventListener('sf:view',e=>window.migrationViews.push(e.detail));}""")
-    page.get_by_role("button", name="Nächste Folie", exact=True).click()
+    page.get_by_role("button", name="Next slide", exact=True).click()
     details = page.evaluate("window.migrationViews")
     assert details, "navigation must issue public sf:view"
     current = page.locator('#sf-deck > [data-sf-slide]:visible').get_attribute("data-sf-slide")
     assert details[-1] == {"deckId": _meta(page)["deckId"], "slideId": current,
                            "index": 1, "count": len(_slide_ids(page))}
-    page.get_by_role("button", name="Vorherige Folie", exact=True).click()
+    page.get_by_role("button", name="Previous slide", exact=True).click()
     current = page.locator('#sf-deck > [data-sf-slide]:visible').get_attribute("data-sf-slide")
     assert page.evaluate("window.migrationViews")[-1] == {
         "deckId": _meta(page)["deckId"], "slideId": current,

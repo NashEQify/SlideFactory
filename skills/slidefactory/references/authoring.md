@@ -79,7 +79,7 @@ Keep only geometry inline: the look comes from the editor's neutral `.sf-link`
 rule (theme tokens) and the design CSS, never deck-local link styling.
 
 Backup slides need no hard-wired return links. Following any slide link in view
-or fullscreen mode records the origin; a small `↩ Zurück zu Folie N` chip with a
+or fullscreen mode records the origin; a small `↩ Back to slide N` chip with a
 `B` key cap appears at the slide's bottom right, and B or Backspace (outside text
 entry, also in the presenter window) returns there. Don't write return hints into
 slide footers: the chip is the hint. Arrow navigation is unchanged; returning to the origin by
@@ -95,7 +95,7 @@ while presenting, so the room keeps one storyline. Mark the detail slide and one
 or more objects on storyline slides that open it:
 
 ```html
-<section class="sf-slide" data-sf-slide="costs-detail" data-sf-deep-dive="Kosten im Detail">…</section>
+<section class="sf-slide" data-sf-slide="costs-detail" data-sf-deep-dive="Costs in detail">…</section>
 <div class="surface" data-sf-id="costs-panel" data-sf-kind="box" data-sf-deep-dive-target="costs-detail" style="…">…</div>
 ```
 
@@ -116,7 +116,7 @@ or more objects on storyline slides that open it:
   dive; `inspect` reports `deepDive` (resolved name) or `deepDiveTargets`.
 
 In view and fullscreen mode a trigger shows a zoom-in cursor and opens its deep
-dive on double-click or Enter/Space; B, Esc, ×, the small `B Zurück` hint below
+dive on double-click or Enter/Space; B, Esc, ×, the small `B Back` hint below
 the slide's bottom-right corner or a click outside closes it. B matters in
 fullscreen, where the browser takes Esc to leave fullscreen. Prefer deep dives over
 plain slide links for backup material: the room keeps the main slide behind the
@@ -224,29 +224,29 @@ equal its normalized `text`. Change canonical notes, preserve the provenance.
 Optional slide timing attributes on `section.sf-slide`:
 
 - `data-sf-duration="90"`: planned seconds for the slide.
-- `data-sf-part="Teil B"`: part label (≤80 characters); slides of a part need not
+- `data-sf-part="Part B"`: part label (≤80 characters); slides of a part need not
   be contiguous. Leave backup slides without part and duration.
 - `data-sf-part-duration="2400"`: part budget in seconds (incl. discussion), on
   any one slide of the part; conflicting values are rejected. Without it the
   budget is the sum of the part's slide durations.
 
-The presenter shows `Folie 01:12 / 01:30` (time on this slide over all visits vs.
+The presenter shows `Slide 01:12 / 01:30` (time on this slide over all visits vs.
 its duration) and a live pace. The plan follows the furthest slide reached in the
 scope while the timer runs: plan now = durations of the scope's slides before
 that slide + min(time on it, its duration). Delta = elapsed in scope − plan now
-(`+00:35 hinter Plan` red, `−00:20 vor Plan` green, `im Plan` within a second).
+(`+00:35 behind plan` red, `−00:20 ahead of plan` green, `on plan` within a second).
 Staying longer than planned grows the delta continuously; moving forward early
 lowers it once at the slide change. Going back does not lower the plan: time
 spent on earlier slides counts as elapsed, so the delta grows honestly, and
 returning to the furthest slide continues from there. The scope is the current
-part (`Teil B 14:05 / Plan 13:30 · Budget 40:00`) or, without parts, the whole
-deck (`Gesamt … · Ziel …`). A slide without part in a deck with parts (backup)
+part (`Part B 14:05 / Plan 13:30 · Budget 40:00`) or, without parts, the whole
+deck (`Total … · Target …`). A slide without part in a deck with parts (backup)
 belongs to the part it was reached from: its time counts there, the plan holds
 still. ■ stops and clears everything, including the furthest-slide mark (state
-`gestoppt`); there is no separate reset button since 1.3.4. Navigating while
-paused does not move the mark. **Ende** takes a wall-clock time (HH:MM, e.g. the
-meeting end) and shows `noch 47:12 bis 12:00`, amber in the last 10 minutes and
-`+03:10 über 12:00` in red when overrun; it is independent of the presentation
+`stopped`); there is no separate reset button since 1.3.4. Navigating while
+paused does not move the mark. **End** takes a wall-clock time (HH:MM, e.g. the
+meeting end) and shows `47:12 left until 12:00`, amber in the last 10 minutes and
+`+03:10 past 12:00` in red when overrun; it is independent of the presentation
 timer. The value is kept per deck in the browser's localStorage (never in the
 saved HTML; without storage it lasts for the open presentation); × clears it. The popup advances the clock on its own tick, so a
 throttled background main window does not stall the display. Without any
@@ -255,15 +255,14 @@ duration the pace line is hidden.
 Editor 1.9.3 adds B as the audience's back key: it closes a deep dive and returns
 from a slide link. The return chip is small and sits at the slide's bottom right
 with a `B` key cap; the overlay shows a small back hint below the slide's
-bottom-right corner. Overlay and trigger texts follow `<html lang>` like the chip
-(`Close deep dive`, `Double-click for details` in English decks). F keeps edit mode.
+bottom-right corner. Overlay and trigger texts read `Close deep dive` and `Double-click for details`. F keeps edit mode.
 
 Editor 1.9.2 carries the license notice (Apache-2.0, copyright git@griessing.com,
 repository link) as a `/*! */` header in the editor CSS and runtime, where it is part
 of the fingerprint, and links the toolbar's SlideFactory brand to the repository.
 New starters also carry `generator` and `copyright` meta entries in the head; keep them.
-The return chip follows the deck's `<html lang>`: an English deck (`lang="en"`) shows
-`↩ Back to slide N`, every other deck `↩ Zurück zu Folie N`; set `lang` to the deck's language.
+The return chip reads `↩ Back to slide N`. Since editor 2.0.0 the editor UI is English-only and no
+longer follows `<html lang>`; still set `lang` to the deck's content language.
 
 Editor 1.9.1 fills the fullscreen letterbox (screens that are not 16:9) with the
 computed background of the shown slide instead of the palette background, so a
@@ -277,13 +276,13 @@ Editor 1.8.0 inserts new text boxes in the design's text font (`--sf-font-text`,
 set by Clean MBB; Arial otherwise) and lists the fonts a design embeds first in the
 font dropdown.
 
-Editor 1.7.0 splits HTML speichern into a working copy (with notes, the handoff)
+Editor 1.7.0 splits Save HTML into a working copy (with notes, the handoff)
 and a share copy without speaker notes, guidance and post-its for recipients.
 
 Editor 1.6.0 applies font sizes atomically to text-bearing selections, including
 text inside selected containers and ordinary prose in boxes. Exact sizes include
 inline runs; A+/A− preserve their differences using 2 pt steps within 1–999 pt.
-Mixed sizes appear as “Gemischt”. Thumbnails mount according to the viewport
+Mixed sizes appear as “Mixed”. Thumbnails mount according to the viewport
 plus a 30 px overscan and release when outside it or when the overview closes.
 
 Editor 1.5.0 lets users move selected objects together by Ctrl/Command-clicking
@@ -299,7 +298,7 @@ Hidden slides remain reachable through explicit links and in the editor, but
 sequential navigation, the presenter plan and printing skip them. Print ranges
 use the original slide numbers.
 
-The main presentation owns edits/history/drafts. Referentenansicht projects its
+The main presentation owns edits/history/drafts. The Presenter view projects its
 current/next slide, read-only notes and timer; navigation and timer commands go
 through the same owner. Display one notes surface: current valid notesFormat,
 otherwise matching sanitized notesProvenance, otherwise literal plaintext.

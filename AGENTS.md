@@ -9,8 +9,8 @@ Projektabsicht: [intent.md](intent.md). Benutzung: [skills/slidefactory/SKILL.md
   HTML-Download, erneutes Öffnen und die nächste Agentenänderung überleben.
 - Weiterarbeit startet mit der neuesten gespeicherten HTML. Kein Neuaufbau aus
   einer älteren Vorlage bei einer kleinen Änderung; dauerhafte Kennungen erhalten.
-- `Fertig` beendet Bearbeitung; `HTML speichern` → *Arbeitsstand mit Notizen* ist
-  der Dateihandoff, *Weitergabe ohne Notizen* nur eine ausgehende Kopie.
+- `Done` beendet Bearbeitung; `Save HTML` → *Working copy with notes* ist
+  der Dateihandoff, *Shared copy without notes* nur eine ausgehende Kopie.
 - Mehrere Designs sind gleichberechtigt. Auswahl per Dateipfad im Chat, keine
   Template-Auswahl-UI. Farben/Dark/Light sind unabhängig vom Layout.
 - Gestalterische Freiheit: individueller HTML/CSS/SVG-Aufbau und neue Diagramme

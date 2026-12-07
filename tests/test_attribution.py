@@ -32,12 +32,13 @@ def test_brand_links_the_repository_and_both_saves_keep_the_notices(tmp_path, br
     expect(brand).to_have_attribute("href", REPO)
     expect(brand).to_have_attribute("rel", "noopener noreferrer")
     expect(brand).to_have_attribute("title", re.compile("© 2026 git@griessing.com · Apache License 2.0"))
-    for choice, name in (("Arbeitsstand mit Notizen", "working.html"), ("Weitergabe ohne Notizen", "shared.html")):
+    for choice, name in (("Working copy with notes", "working.html"), ("Shared copy without notes", "shared.html")):
         saved = _download(page, tmp_path / name, choice=choice)
         assert _notices(saved.read_text(encoding="utf-8")) == (True, True, True), choice
 
 
-def test_return_chip_speaks_the_deck_language(tmp_path, browser_factory):
+def test_return_chip_is_english_whatever_the_deck_language(tmp_path, browser_factory):
+    # The UI is English-only since 2.0.0: html lang marks content, it no longer switches the chip.
     source = (PACKAGE / "assets" / "consulting.html").read_text(encoding="utf-8")
     first = re.search(r'data-sf-slide="([^"]+)"(?! data-sf-overview)', source).group(1)
     target = re.findall(r'data-sf-slide="([^"]+)"', source)[-1]
@@ -45,9 +46,11 @@ def test_return_chip_speaks_the_deck_language(tmp_path, browser_factory):
     start = source.index(f'data-sf-slide="{first}"')
     end = source.index("</section>", start)
     source = source[:end] + link + source[end + len("</section>"):]
-    for lang, text, tip in (("en", "↩ Back to slide", "Backspace"), ("de", "↩ Zurück zu Folie", "Rücktaste")):
+    assert '<html lang="en">' in source
+    for lang in ("en", "de"):
+        text, tip = "↩ Back to slide", "Backspace"
         path = tmp_path / f"{lang}.html"
-        path.write_text(source.replace('<html lang="de">', f'<html lang="{lang}">', 1), encoding="utf-8")
+        path.write_text(source.replace('<html lang="en">', f'<html lang="{lang}">', 1), encoding="utf-8")
         page = browser_factory(path)
         page.locator('#sf-slide-choice').select_option(first)
         page.locator('[data-sf-id="qa-lang-link"]').click()

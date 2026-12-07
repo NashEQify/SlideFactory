@@ -19,7 +19,7 @@ def _fixture(tmp_path, *, diagram=False):
     metadata["notes"][ids[0]] = "First original notes"
     metadata["notes"][ids[1]] = "Second original notes"
     source = _set_json_script(source, metadata)
-    source = source.replace('<html lang="de">', '<html lang="de" style="--preview-color:#112233">', 1)
+    source = source.replace('<html lang="en">', '<html lang="en" style="--preview-color:#112233">', 1)
     source = source.replace('<body class="', '<body style="--preview-text:#334455" class="', 1)
     for index, (slide_id, span) in enumerate(spans.items()):
         probe = '<div class="palette-probe" style="position:absolute;left:30px;top:30px;width:100px;height:50px;background:var(--preview-color);color:var(--preview-text)">Palette</div>'
@@ -63,21 +63,21 @@ def test_live_palette_preview_and_owner_note_binding(tmp_path, browser_factory):
     path, ids = _fixture(tmp_path)
     page = browser_factory(path)
     _edit(page)
-    page.get_by_role('button', name='Referentennotizen', exact=True).click()
-    notes = page.get_by_role('textbox', name='Referentennotizen', exact=True)
+    page.get_by_role('button', name='Speaker notes', exact=True).click()
+    notes = page.get_by_role('textbox', name='Speaker notes', exact=True)
     notes.fill('First direct contribution')
     popup = _popup(page)
     current = popup.frame_locator('#current-preview')
     following = popup.frame_locator('#next-preview')
     expect(current.locator('.palette-probe')).to_have_css('background-color', 'rgb(17, 34, 51)')
     expect(following.locator('.palette-probe')).to_have_css('color', 'rgb(51, 68, 85)')
-    popup.get_by_role('button', name='Nächste Folie', exact=True).click()
+    popup.get_by_role('button', name='Next slide', exact=True).click()
     expect(notes).to_have_text('Second original notes')
     assert _meta(page)['notes'][ids[0]] == 'First direct contribution'
     notes.fill('Second owner contribution')
-    expect(popup.get_by_role('region', name='Referentennotizen')).to_have_text('Second owner contribution')
+    expect(popup.get_by_role('region', name='Speaker notes')).to_have_text('Second owner contribution')
     page.wait_for_function("document.querySelector('#sf-document').textContent.includes('Second owner contribution')")
-    page.get_by_label('Farbschema', exact=True).select_option('indigo-light')
+    page.get_by_label('Color scheme', exact=True).select_option('indigo-light')
     expect(current.locator('.palette-probe')).to_have_css('background-color', 'rgb(221, 238, 17)')
     expect(following.locator('.palette-probe')).to_have_css('color', 'rgb(255, 85, 102)')
     saved = _download(page, tmp_path / 'review-saved.html')
@@ -100,7 +100,7 @@ def test_cold_next_preview_prepares_transient_connectors(tmp_path, browser_facto
     assert hidden.get_attribute('data-sf-runtime-original-style') is None
     assert preview.locator(f'[data-sf-slide="{ids[1]}"]').get_attribute('style') == original_style
     _edit(page)
-    expect(page.get_by_role('button', name='Rückgängig', exact=True)).to_be_disabled()
+    expect(page.get_by_role('button', name='Undo', exact=True)).to_be_disabled()
     saved = _download(page, tmp_path / 'cold-saved.html')
     html = saved.read_text()
     assert 'id="cold-connector"' not in html
